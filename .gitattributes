@@ -1,0 +1,20 @@
+# Normalize line endings so the repo is consistent across Windows/macOS/Linux.
+* text=auto eol=lf
+
+# Windows-native scripts keep CRLF
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# Treat notebooks and data as text for diffing, but they're large-ish
+*.ipynb text
+*.csv   text
+
+# Binary assets (never diff / never touch line endings)
+*.png   binary
+*.jpg   binary
+*.pbix  binary
+*.xlsx  binary
+
+# GitHub language stats: don't count notebooks/data as "the codebase"
+*.ipynb linguist-documentation
+data/*  linguist-generated

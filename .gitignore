@@ -1,0 +1,56 @@
+# ============================================================
+# .gitignore — Retail Supply Chain Analytics
+# Keeps the repository clean, small, and secret-free.
+# ============================================================
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/          # Jupyter auto-save snapshots
+.python-version
+
+# ---------- Virtual environments ----------
+.venv/
+venv/
+env/
+ENV/
+
+# ---------- Jupyter / IPython ----------
+profile_default/
+ipython_config.py
+
+# ---------- Data (large / regenerable) ----------
+# Keep small SAMPLE data tracked, ignore heavy full exports.
+data/processed/*.parquet
+data/processed/*_full.csv
+*.sqlite
+*.db
+
+# ---------- Power BI ----------
+# .pbix files are large & binary. Track only if < ~50 MB.
+# Uncomment the next line if your file is too big for GitHub:
+# powerbi/*.pbix
+*.pbix.tmp
+
+# ---------- Secrets / credentials ----------
+.env
+*.env
+secrets.*
+*.pgpass
+config_local.*
+
+# ---------- OS junk ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Editors / IDEs ----------
+.vscode/
+.idea/
+*.swp
+
+# ---------- Logs & temp ----------
+*.log
+*.tmp
+tmp/

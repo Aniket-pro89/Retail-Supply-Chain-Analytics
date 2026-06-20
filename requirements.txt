@@ -1,0 +1,27 @@
+# ============================================================
+# requirements.txt — Retail Supply Chain Analytics
+# Install with:  pip install -r requirements.txt
+# Pinned to stable, widely-compatible versions (Python 3.10+).
+# ============================================================
+
+# ---- Core data analysis ----
+pandas==2.2.2            # DataFrames, cleaning, aggregation
+numpy==1.26.4            # Numerical arrays, math operations
+
+# ---- Visualization ----
+matplotlib==3.8.4        # Charts for EDA
+seaborn==0.13.2          # Statistical styling on top of matplotlib
+
+# ---- Database connectivity (PostgreSQL) ----
+SQLAlchemy==2.0.30       # Python <-> SQL engine/ORM layer
+psycopg2-binary==2.9.9   # PostgreSQL driver
+
+# ---- Excel / file I/O ----
+openpyxl==3.1.2          # Read/write .xlsx files
+
+# ---- Notebook environment ----
+jupyter==1.0.0           # Jupyter Notebook / Lab
+ipykernel==6.29.4        # Kernel that runs the notebooks
+
+# ---- Utilities ----
+python-dotenv==1.0.1     # Load DB credentials from a .env file (kept out of git)
