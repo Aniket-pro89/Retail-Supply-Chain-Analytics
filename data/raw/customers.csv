@@ -1,0 +1,301 @@
+customer_id,customer_name,segment,city,region,signup_date
+CUST5000,Simran Malhotra,Corporate,Raipur,Central,2021-09-17
+CUST5001,Vikram Kulkarni,Consumer,Delhi,North,2024-05-22
+CUST5002,Karan Rao,Consumer,Mumbai,West,2023-06-23
+CUST5003,Divya Joshi,Corporate,Ahmedabad,West,2021-09-20
+CUST5004,Aditya Joshi,Small Business,Pune,West,2023-08-10
+CUST5005,Simran Malhotra,Consumer,Nagpur,Central,2022-08-28
+CUST5006,Rahul Nair,Consumer,Bhopal,Central,2021-03-31
+CUST5007,Sanjay Rao,Corporate,Surat,West,2022-10-20
+CUST5008,Priya Verma,Consumer,Bhubaneswar,East,2024-12-25
+CUST5009,Neha Das,Consumer,Surat,West,2023-10-02
+CUST5010,Vikram Iyer,Small Business,Chandigarh,North,2024-07-09
+CUST5011,Sneha Rao,Corporate,Kochi,South,2023-11-05
+CUST5012,Amit Rao,Consumer,Bhubaneswar,East,2021-07-16
+CUST5013,Divya Patel,Small Business,Bhopal,Central,2023-12-26
+CUST5014,Deepak Singh,Consumer,Mumbai,West,2023-04-20
+CUST5015,Sanjay Joshi,Small Business,Surat,West,2023-12-15
+CUST5016,Simran Joshi,Consumer,Jaipur,North,2023-12-29
+CUST5017,Suresh Singh,Consumer,Lucknow,North,2022-05-12
+CUST5018,Anjali Rao,Consumer,Indore,Central,2023-02-21
+CUST5019,Sneha Bose,Consumer,Guwahati,East,2023-12-24
+CUST5020,Tara Verma,Small Business,Lucknow,North,2023-11-19
+CUST5021,Isha Verma,Consumer,Indore,Central,2021-12-30
+CUST5022,Sanjay Verma,Consumer,Chennai,South,2022-05-02
+CUST5023,Suresh Das,Consumer,Hyderabad,South,2021-12-24
+CUST5024,Sanjay Patel,Corporate,Bangalore,South,2024-12-11
+CUST5025,Simran Joshi,Corporate,Ahmedabad,West,2024-11-27
+CUST5026,Anjali Menon,Small Business,Raipur,Central,2021-02-23
+CUST5027,Sanjay Reddy,Consumer,Mumbai,West,2024-10-06
+CUST5028,Sanjay Bose,Consumer,Surat,West,2021-04-19
+CUST5029,Nikhil Joshi,Consumer,Delhi,North,2024-07-22
+CUST5030,Pooja Gupta,Consumer,Jaipur,North,2023-10-27
+CUST5031,Isha Reddy,Small Business,Ahmedabad,West,2024-02-11
+CUST5032,Neha Gupta,Corporate,Mumbai,West,2023-10-22
+CUST5033,Kavya Iyer,Consumer,Patna,East,2023-01-27
+CUST5034,Aditya Iyer,Consumer,Indore,Central,2022-02-17
+CUST5035,Rahul Malhotra,Small Business,Ahmedabad,West,2022-12-19
+CUST5036,Neha Patel,Consumer,Jaipur,North,2022-10-23
+CUST5037,Sanjay Reddy,Consumer,Hyderabad,South,2023-02-14
+CUST5038,Sneha Menon,Consumer,Raipur,Central,2022-07-29
+CUST5039,Vikram Rao,Consumer,Patna,East,2023-02-24
+CUST5040,Simran Malhotra,Consumer,Guwahati,East,2024-04-21
+CUST5041,Meera Joshi,Consumer,Kochi,South,2023-11-08
+CUST5042,Pooja Singh,Consumer,Bangalore,South,2022-06-13
+CUST5043,Sneha Reddy,Corporate,Surat,West,2021-07-12
+CUST5044,Deepak Malhotra,Consumer,Bhopal,Central,2022-06-10
+CUST5045,Amit Menon,Consumer,Nagpur,Central,2021-07-03
+CUST5046,Tara Malhotra,Small Business,Mumbai,West,2021-09-24
+CUST5047,Karan Verma,Corporate,Bhubaneswar,East,2023-12-06
+CUST5048,Rohan Kulkarni,Consumer,Pune,West,2021-05-11
+CUST5049,Tara Das,Consumer,Bhubaneswar,East,2022-12-06
+CUST5050,Sneha Verma,Small Business,Nagpur,Central,2024-05-04
+CUST5051,Divya Rao,Consumer,Ahmedabad,West,2024-10-25
+CUST5052,Amit Menon,Consumer,Bangalore,South,2021-08-03
+CUST5053,Neha Sharma,Small Business,Ahmedabad,West,2021-08-28
+CUST5054,Rahul Patel,Consumer,Kochi,South,2022-06-29
+CUST5055,Sanjay Kulkarni,Corporate,Raipur,Central,2023-03-22
+CUST5056,Karan Gupta,Consumer,Pune,West,2024-11-04
+CUST5057,Aditya Patel,Corporate,Chandigarh,North,2021-10-31
+CUST5058,Kavya Patel,Consumer,Indore,Central,2021-08-29
+CUST5059,Amit Gupta,Consumer,Lucknow,North,2023-12-24
+CUST5060,Suresh Bose,Consumer,Ahmedabad,West,2024-07-02
+CUST5061,Sanjay Joshi,Consumer,Chennai,South,2023-12-15
+CUST5062,Neha Verma,Small Business,Hyderabad,South,2024-10-27
+CUST5063,Meera Malhotra,Consumer,Patna,East,2021-06-23
+CUST5064,Priya Bose,Consumer,Lucknow,North,2024-12-10
+CUST5065,Ritu Gupta,Corporate,Indore,Central,2024-11-04
+CUST5066,Isha Kulkarni,Corporate,Hyderabad,South,2024-12-09
+CUST5067,Priya Verma,Consumer,Jaipur,North,2022-04-16
+CUST5068,Deepak Malhotra,Consumer,Indore,Central,2024-08-31
+CUST5069,Amit Das,Small Business,Raipur,Central,2024-11-15
+CUST5070,Sneha Das,Corporate,Chennai,South,2021-04-15
+CUST5071,Pooja Verma,Corporate,Mumbai,West,2022-11-11
+CUST5072,Ritu Bose,Small Business,Kochi,South,2024-12-06
+CUST5073,Tara Sharma,Corporate,Kochi,South,2024-11-20
+CUST5074,Rohan Nair,Consumer,Ahmedabad,West,2023-02-12
+CUST5075,Divya Iyer,Consumer,Kolkata,East,2023-02-17
+CUST5076,Tara Joshi,Consumer,Nagpur,Central,2023-08-24
+CUST5077,Nikhil Iyer,Corporate,Ahmedabad,West,2021-10-01
+CUST5078,Amit Bose,Small Business,Bhubaneswar,East,2024-11-13
+CUST5079,Kavya Das,Consumer,Ahmedabad,West,2024-12-16
+CUST5080,Gaurav Sharma,Consumer,Bhubaneswar,East,2021-07-28
+CUST5081,Amit Sharma,Consumer,Bangalore,South,2024-04-11
+CUST5082,Sneha Sharma,Small Business,Mumbai,West,2024-04-09
+CUST5083,Nikhil Das,Consumer,Indore,Central,2023-12-21
+CUST5084,Aditya Kulkarni,Consumer,Surat,West,2022-06-27
+CUST5085,Aditya Nair,Consumer,Kochi,South,2022-11-17
+CUST5086,Kavya Kulkarni,Consumer,Surat,West,2024-05-11
+CUST5087,Rohan Sharma,Consumer,Raipur,Central,2021-08-12
+CUST5088,Deepak Kulkarni,Consumer,Bhubaneswar,East,2024-04-26
+CUST5089,Aditya Bose,Consumer,Nagpur,Central,2024-09-08
+CUST5090,Sneha Joshi,Consumer,Bangalore,South,2023-12-11
+CUST5091,Tara Menon,Consumer,Chennai,South,2023-11-06
+CUST5092,Nikhil Kulkarni,Consumer,Kolkata,East,2023-10-03
+CUST5093,Divya Sharma,Consumer,Guwahati,East,2024-10-16
+CUST5094,Divya Nair,Corporate,Nagpur,Central,2024-09-24
+CUST5095,Rahul Verma,Consumer,Mumbai,West,2022-05-16
+CUST5096,Ritu Singh,Consumer,Patna,East,2021-03-25
+CUST5097,Neha Joshi,Consumer,Ahmedabad,West,2024-12-13
+CUST5098,Neha Das,Consumer,Jaipur,North,2023-08-20
+CUST5099,Rahul Kulkarni,Consumer,Nagpur,Central,2023-06-30
+CUST5100,Divya Iyer,Consumer,Jaipur,North,2021-03-21
+CUST5101,Nikhil Joshi,Small Business,Guwahati,East,2024-01-03
+CUST5102,Priya Iyer,Consumer,Chennai,South,2023-07-21
+CUST5103,Amit Gupta,Consumer,Delhi,North,2024-03-06
+CUST5104,Rahul Menon,Consumer,Lucknow,North,2024-04-24
+CUST5105,Neha Malhotra,Consumer,Hyderabad,South,2021-11-06
+CUST5106,Sanjay Das,Consumer,Guwahati,East,2021-11-04
+CUST5107,Suresh Sharma,Corporate,Kolkata,East,2024-09-12
+CUST5108,Priya Das,Corporate,Raipur,Central,2023-02-16
+CUST5109,Amit Sharma,Consumer,Bhopal,Central,2022-10-03
+CUST5110,Anjali Bose,Consumer,Guwahati,East,2022-02-24
+CUST5111,Divya Menon,Consumer,Kolkata,East,2023-07-24
+CUST5112,Karan Iyer,Consumer,Jaipur,North,2024-01-08
+CUST5113,Meera Verma,Corporate,Bangalore,South,2023-12-23
+CUST5114,Isha Iyer,Consumer,Ahmedabad,West,2024-10-01
+CUST5115,Meera Malhotra,Consumer,Chandigarh,North,2024-12-23
+CUST5116,Manish Patel,Small Business,Raipur,Central,2022-02-15
+CUST5117,Neha Joshi,Consumer,Bangalore,South,2022-02-15
+CUST5118,Rohan Das,Consumer,Ahmedabad,West,2024-07-07
+CUST5119,Tara Rao,Corporate,Patna,East,2021-04-01
+CUST5120,Divya Iyer,Consumer,Indore,Central,2022-08-05
+CUST5121,Rohan Malhotra,Consumer,Bhopal,Central,2022-11-01
+CUST5122,Neha Gupta,Consumer,Jaipur,North,2024-03-12
+CUST5123,Karan Rao,Small Business,Chennai,South,2021-07-08
+CUST5124,Neha Menon,Consumer,Hyderabad,South,2022-09-27
+CUST5125,Rohan Das,Consumer,Delhi,North,2021-08-11
+CUST5126,Divya Malhotra,Consumer,Jaipur,North,2024-02-26
+CUST5127,Sneha Iyer,Consumer,Delhi,North,2023-07-14
+CUST5128,Divya Singh,Corporate,Indore,Central,2023-10-24
+CUST5129,Ritu Patel,Consumer,Bhubaneswar,East,2023-10-27
+CUST5130,Gaurav Singh,Consumer,Nagpur,Central,2021-08-12
+CUST5131,Sneha Verma,Consumer,Nagpur,Central,2024-09-09
+CUST5132,Aditya Iyer,Corporate,Indore,Central,2023-08-05
+CUST5133,Simran Gupta,Consumer,Ahmedabad,West,2024-10-11
+CUST5134,Rahul Gupta,Small Business,Bhopal,Central,2022-08-29
+CUST5135,Pooja Patel,Corporate,Pune,West,2023-11-28
+CUST5136,Isha Das,Consumer,Chennai,South,2023-11-19
+CUST5137,Karan Das,Corporate,Kochi,South,2022-11-06
+CUST5138,Aditya Patel,Small Business,Chandigarh,North,2024-11-26
+CUST5139,Sneha Patel,Consumer,Ahmedabad,West,2023-08-23
+CUST5140,Tara Nair,Small Business,Surat,West,2023-08-21
+CUST5141,Simran Rao,Consumer,Nagpur,Central,2023-05-27
+CUST5142,Pooja Gupta,Corporate,Lucknow,North,2021-04-17
+CUST5143,Simran Sharma,Small Business,Lucknow,North,2022-11-23
+CUST5144,Kavya Patel,Consumer,Raipur,Central,2024-12-02
+CUST5145,Divya Singh,Corporate,Ahmedabad,West,2024-10-20
+CUST5146,Sneha Nair,Consumer,Raipur,Central,2023-02-08
+CUST5147,Rahul Rao,Corporate,Raipur,Central,2023-11-02
+CUST5148,Arjun Rao,Corporate,Kochi,South,2023-10-26
+CUST5149,Manish Menon,Consumer,Surat,West,2021-09-17
+CUST5150,Neha Das,Consumer,Surat,West,2021-05-13
+CUST5151,Manish Das,Consumer,Jaipur,North,2023-09-19
+CUST5152,Pooja Gupta,Consumer,Kochi,South,2023-10-06
+CUST5153,Rohan Joshi,Consumer,Surat,West,2024-05-21
+CUST5154,Arjun Rao,Consumer,Chennai,South,2023-05-04
+CUST5155,Vikram Patel,Consumer,Ahmedabad,West,2021-02-28
+CUST5156,Neha Das,Consumer,Hyderabad,South,2024-12-15
+CUST5157,Neha Reddy,Corporate,Mumbai,West,2022-10-20
+CUST5158,Aditya Singh,Corporate,Bhubaneswar,East,2022-02-28
+CUST5159,Nikhil Joshi,Corporate,Pune,West,2023-11-10
+CUST5160,Neha Bose,Consumer,Surat,West,2024-10-15
+CUST5161,Sneha Bose,Small Business,Surat,West,2024-11-22
+CUST5162,Tara Singh,Consumer,Nagpur,Central,2022-02-11
+CUST5163,Sanjay Singh,Consumer,Pune,West,2023-11-22
+CUST5164,Rohan Joshi,Consumer,Bangalore,South,2022-10-25
+CUST5165,Rohan Gupta,Corporate,Kochi,South,2023-02-16
+CUST5166,Suresh Kulkarni,Consumer,Hyderabad,South,2024-01-03
+CUST5167,Meera Singh,Consumer,Patna,East,2023-08-23
+CUST5168,Priya Verma,Small Business,Nagpur,Central,2021-09-09
+CUST5169,Priya Verma,Consumer,Chandigarh,North,2024-11-18
+CUST5170,Tara Kulkarni,Consumer,Nagpur,Central,2022-06-13
+CUST5171,Nikhil Sharma,Small Business,Lucknow,North,2024-10-17
+CUST5172,Priya Gupta,Consumer,Indore,Central,2023-11-11
+CUST5173,Manish Reddy,Consumer,Hyderabad,South,2022-06-20
+CUST5174,Suresh Iyer,Small Business,Bhubaneswar,East,2023-12-11
+CUST5175,Sanjay Gupta,Small Business,Bhopal,Central,2024-11-26
+CUST5176,Priya Joshi,Consumer,Guwahati,East,2022-07-31
+CUST5177,Gaurav Sharma,Corporate,Bhopal,Central,2022-08-13
+CUST5178,Karan Kulkarni,Consumer,Hyderabad,South,2024-07-31
+CUST5179,Ritu Kulkarni,Consumer,Mumbai,West,2023-04-02
+CUST5180,Karan Reddy,Consumer,Chennai,South,2021-08-07
+CUST5181,Ritu Iyer,Consumer,Surat,West,2023-11-19
+CUST5182,Anjali Das,Corporate,Bhopal,Central,2023-05-12
+CUST5183,Deepak Verma,Corporate,Delhi,North,2023-11-04
+CUST5184,Suresh Reddy,Consumer,Delhi,North,2023-11-27
+CUST5185,Suresh Malhotra,Consumer,Delhi,North,2024-08-19
+CUST5186,Priya Malhotra,Consumer,Kolkata,East,2023-11-07
+CUST5187,Divya Joshi,Small Business,Kochi,South,2022-09-06
+CUST5188,Karan Gupta,Consumer,Raipur,Central,2021-10-05
+CUST5189,Isha Menon,Corporate,Bangalore,South,2023-08-05
+CUST5190,Sneha Menon,Consumer,Jaipur,North,2022-08-12
+CUST5191,Sanjay Reddy,Consumer,Mumbai,West,2022-05-16
+CUST5192,Simran Das,Corporate,Mumbai,West,2023-10-16
+CUST5193,Arjun Sharma,Corporate,Chandigarh,North,2022-08-20
+CUST5194,Deepak Nair,Consumer,Raipur,Central,2022-11-10
+CUST5195,Sanjay Singh,Corporate,Hyderabad,South,2022-10-06
+CUST5196,Divya Iyer,Small Business,Bhopal,Central,2022-01-13
+CUST5197,Ritu Iyer,Consumer,Ahmedabad,West,2021-07-03
+CUST5198,Karan Kulkarni,Consumer,Pune,West,2024-04-24
+CUST5199,Simran Malhotra,Consumer,Nagpur,Central,2021-05-15
+CUST5200,Simran Rao,Corporate,Ahmedabad,West,2022-04-20
+CUST5201,Anjali Kulkarni,Consumer,Pune,West,2023-09-03
+CUST5202,Nikhil Malhotra,Consumer,Bangalore,South,2021-07-11
+CUST5203,Deepak Iyer,Consumer,Raipur,Central,2023-08-17
+CUST5204,Suresh Patel,Small Business,Patna,East,2023-12-08
+CUST5205,Tara Reddy,Consumer,Pune,West,2023-11-17
+CUST5206,Arjun Verma,Corporate,Nagpur,Central,2024-12-11
+CUST5207,Nikhil Joshi,Consumer,Nagpur,Central,2021-01-29
+CUST5208,Priya Patel,Small Business,Nagpur,Central,2024-07-21
+CUST5209,Divya Singh,Consumer,Raipur,Central,2022-04-23
+CUST5210,Gaurav Iyer,Consumer,Delhi,North,2024-03-22
+CUST5211,Kavya Iyer,Small Business,Indore,Central,2021-10-17
+CUST5212,Rohan Bose,Small Business,Lucknow,North,2021-08-26
+CUST5213,Simran Sharma,Consumer,Nagpur,Central,2024-02-12
+CUST5214,Pooja Nair,Consumer,Kochi,South,2024-10-05
+CUST5215,Vikram Gupta,Corporate,Guwahati,East,2024-06-12
+CUST5216,Vikram Singh,Small Business,Kolkata,East,2024-01-04
+CUST5217,Aditya Rao,Consumer,Kolkata,East,2023-12-04
+CUST5218,Sanjay Singh,Consumer,Kolkata,East,2024-08-28
+CUST5219,Amit Verma,Corporate,Guwahati,East,2023-09-04
+CUST5220,Rohan Nair,Corporate,Bhubaneswar,East,2021-09-09
+CUST5221,Tara Kulkarni,Corporate,Ahmedabad,West,2021-07-09
+CUST5222,Tara Das,Consumer,Nagpur,Central,2024-11-05
+CUST5223,Neha Das,Consumer,Hyderabad,South,2024-10-06
+CUST5224,Karan Menon,Small Business,Lucknow,North,2024-01-25
+CUST5225,Isha Joshi,Small Business,Hyderabad,South,2021-07-22
+CUST5226,Pooja Sharma,Corporate,Indore,Central,2024-10-19
+CUST5227,Sanjay Reddy,Consumer,Bhopal,Central,2022-02-19
+CUST5228,Sanjay Rao,Consumer,Nagpur,Central,2022-02-15
+CUST5229,Gaurav Reddy,Corporate,Chennai,South,2023-09-14
+CUST5230,Simran Kulkarni,Consumer,Guwahati,East,2024-08-29
+CUST5231,Arjun Singh,Small Business,Chandigarh,North,2023-11-22
+CUST5232,Neha Joshi,Consumer,Patna,East,2023-12-21
+CUST5233,Ritu Kulkarni,Corporate,Kolkata,East,2021-10-24
+CUST5234,Meera Singh,Small Business,Delhi,North,2024-11-05
+CUST5235,Karan Bose,Consumer,Jaipur,North,2023-03-04
+CUST5236,Kavya Rao,Consumer,Pune,West,2023-03-10
+CUST5237,Sneha Kulkarni,Corporate,Ahmedabad,West,2023-10-23
+CUST5238,Meera Reddy,Consumer,Bangalore,South,2023-12-20
+CUST5239,Manish Singh,Consumer,Chennai,South,2024-10-25
+CUST5240,Tara Singh,Corporate,Surat,West,2023-05-02
+CUST5241,Suresh Verma,Small Business,Bangalore,South,2023-06-11
+CUST5242,Amit Reddy,Consumer,Kolkata,East,2023-12-26
+CUST5243,Aditya Bose,Consumer,Delhi,North,2022-01-08
+CUST5244,Pooja Das,Consumer,Lucknow,North,2022-03-26
+CUST5245,Meera Iyer,Consumer,Chandigarh,North,2023-07-04
+CUST5246,Amit Reddy,Consumer,Hyderabad,South,2021-04-04
+CUST5247,Kavya Iyer,Consumer,Chandigarh,North,2022-04-14
+CUST5248,Rohan Sharma,Corporate,Bhubaneswar,East,2023-11-16
+CUST5249,Pooja Bose,Consumer,Lucknow,North,2024-10-20
+CUST5250,Ritu Patel,Small Business,Bangalore,South,2023-01-30
+CUST5251,Karan Gupta,Consumer,Chandigarh,North,2022-08-08
+CUST5252,Sneha Rao,Consumer,Surat,West,2022-10-06
+CUST5253,Manish Sharma,Corporate,Patna,East,2023-09-30
+CUST5254,Karan Gupta,Small Business,Delhi,North,2023-03-08
+CUST5255,Vikram Menon,Consumer,Jaipur,North,2021-02-03
+CUST5256,Neha Das,Consumer,Guwahati,East,2023-02-28
+CUST5257,Ritu Malhotra,Consumer,Raipur,Central,2022-08-08
+CUST5258,Nikhil Das,Consumer,Patna,East,2024-12-06
+CUST5259,Tara Singh,Consumer,Raipur,Central,2024-07-03
+CUST5260,Aditya Joshi,Consumer,Bhopal,Central,2024-11-08
+CUST5261,Deepak Bose,Consumer,Chennai,South,2023-06-12
+CUST5262,Suresh Menon,Consumer,Guwahati,East,2022-06-15
+CUST5263,Kavya Malhotra,Small Business,Lucknow,North,2022-10-12
+CUST5264,Pooja Joshi,Corporate,Chennai,South,2024-10-16
+CUST5265,Divya Bose,Consumer,Hyderabad,South,2024-09-30
+CUST5266,Priya Verma,Consumer,Indore,Central,2024-05-23
+CUST5267,Suresh Menon,Consumer,Nagpur,Central,2024-06-02
+CUST5268,Nikhil Patel,Consumer,Chennai,South,2023-11-15
+CUST5269,Deepak Rao,Corporate,Patna,East,2022-04-17
+CUST5270,Aditya Das,Small Business,Delhi,North,2024-06-06
+CUST5271,Karan Malhotra,Small Business,Nagpur,Central,2023-03-08
+CUST5272,Rahul Malhotra,Small Business,Kochi,South,2023-11-26
+CUST5273,Sneha Gupta,Small Business,Hyderabad,South,2022-12-18
+CUST5274,Nikhil Joshi,Small Business,Guwahati,East,2022-10-10
+CUST5275,Aditya Joshi,Consumer,Kolkata,East,2023-07-14
+CUST5276,Pooja Reddy,Consumer,Pune,West,2023-10-27
+CUST5277,Amit Verma,Consumer,Jaipur,North,2022-05-04
+CUST5278,Kavya Sharma,Consumer,Surat,West,2024-03-28
+CUST5279,Suresh Joshi,Consumer,Bhubaneswar,East,2023-11-14
+CUST5280,Aditya Singh,Corporate,Mumbai,West,2022-08-12
+CUST5281,Tara Malhotra,Corporate,Delhi,North,2024-08-27
+CUST5282,Tara Patel,Consumer,Kochi,South,2024-10-27
+CUST5283,Arjun Malhotra,Consumer,Patna,East,2024-09-12
+CUST5284,Rohan Patel,Consumer,Hyderabad,South,2023-12-12
+CUST5285,Priya Joshi,Consumer,Bhopal,Central,2024-05-17
+CUST5286,Deepak Verma,Small Business,Raipur,Central,2024-09-30
+CUST5287,Anjali Rao,Consumer,Ahmedabad,West,2024-12-01
+CUST5288,Neha Kulkarni,Corporate,Indore,Central,2021-01-31
+CUST5289,Rohan Bose,Consumer,Kolkata,East,2023-12-26
+CUST5290,Divya Kulkarni,Consumer,Kolkata,East,2024-10-20
+CUST5291,Anjali Sharma,Consumer,Pune,West,2024-01-23
+CUST5292,Priya Reddy,Corporate,Kolkata,East,2021-12-07
+CUST5293,Simran Sharma,Corporate,Bhubaneswar,East,2024-01-20
+CUST5294,Meera Verma,Consumer,Kochi,South,2024-10-07
+CUST5295,Simran Menon,Small Business,Pune,West,2022-12-04
+CUST5296,Isha Menon,Consumer,Hyderabad,South,2023-07-05
+CUST5297,Deepak Joshi,Small Business,Raipur,Central,2022-10-30
+CUST5298,Amit Kulkarni,Consumer,Bhubaneswar,East,2024-11-17
+CUST5299,Sanjay Joshi,Consumer,Ahmedabad,West,2021-12-18

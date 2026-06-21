@@ -1,0 +1,7 @@
+warehouse_id,warehouse_name,city,region,capacity_units
+WH10,Mumbai Fulfillment Center,Mumbai,West,141079
+WH11,Delhi Fulfillment Center,Delhi,North,104271
+WH12,Bangalore Fulfillment Center,Bangalore,South,193953
+WH13,Kolkata Fulfillment Center,Kolkata,East,63147
+WH14,Hyderabad Fulfillment Center,Hyderabad,South,101388
+WH15,Nagpur Fulfillment Center,Nagpur,Central,67700
