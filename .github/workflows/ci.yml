@@ -1,0 +1,47 @@
+name: CI
+
+# Lightweight checks: install deps, regenerate data, validate integrity.
+# Runs on every push / PR to main.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  data-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy matplotlib
+
+      - name: Regenerate dataset (reproducibility check)
+        run: python python/generate_data.py
+
+      - name: Validate referential integrity
+        run: |
+          python - <<'PY'
+          import pandas as pd, glob, os, sys
+          t = {os.path.basename(f)[:-4]: pd.read_csv(f) for f in glob.glob("data/raw/*.csv")}
+          checks = [
+              ("orders","customer_id","customers","customer_id"),
+              ("orders","product_id","products","product_id"),
+              ("products","supplier_id","suppliers","supplier_id"),
+              ("shipping","order_id","orders","order_id"),
+          ]
+          bad = 0
+          for c,col,p,pc in checks:
+              n = (~t[c][col].isin(t[p][pc])).sum()
+              print(f"{c}.{col} -> {p}.{pc}: {n} orphans")
+              bad += n
+          sys.exit(1 if bad else 0)
+          PY
