@@ -187,7 +187,7 @@ Retail-Supply-Chain-Analytics/
 
 ```bash
 # 1. Clone
-git clone https://github.com/<your-username>/Retail-Supply-Chain-Analytics.git
+git clone https://github.com/Aniket-pro89/Retail-Supply-Chain-Analytics.git
 cd Retail-Supply-Chain-Analytics
 
 # 2. Python environment
@@ -220,10 +220,10 @@ Released under the [MIT License](LICENSE).
 
 ## 👤 Author
 
-**\<Your Name\>** — Data Analyst
-[LinkedIn](https://linkedin.com/in/your-handle) ·
-[GitHub](https://github.com/your-username) ·
-your.email@example.com
+**Aniket Roy** — Data Analyst
+[LinkedIn](https://www.linkedin.com/in/aniket-roy-04aa79250) ·
+[GitHub](https://github.com/Aniket-pro89) ·
+aniketroybln6@gmail.com
 
 ---
 
