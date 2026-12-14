@@ -206,6 +206,32 @@ psql -U postgres -d retail_supply_chain -f sql/insert_data.sql
 psql -U postgres -d retail_supply_chain -f sql/queries.sql
 ```
 
+## 🖥️ Live Interactive Dashboard (Streamlit)
+
+The repository now includes an **actual six-page interactive dashboard** built
+with Streamlit + Plotly, using the same tracked cleaned CSV datasets as this
+analysis. It is separate from the static PNG mockups and the planned Power BI
+`.pbix` (not yet built).
+
+- **Pages:** Executive · Inventory · Warehouse · Supplier · Shipping · Customer.
+- **Interactivity:** order-date, region, product category, customer segment,
+  supplier and warehouse filters; interactive hover; CSV export; filter reset.
+- **Accuracy:** distinct-order counting, completed-only revenue, validated joins,
+  shipping de-duplication, explicit snapshot inventory and refund semantics.
+- **Full setup, screenshots/deployment guidance, metric definitions and tests:**
+  [`dashboard/README.md`](dashboard/README.md).
+
+Start it from the repository root with:
+
+```bash
+python -m pip install -r dashboard/requirements.txt
+python -m streamlit run dashboard/app.py
+```
+
+> **Portfolio transparency:** The existing dashboard images are generated
+> static previews. The Streamlit app is interactive; it does **not** claim
+> to demonstrate a completed Power BI `.pbix` build.
+
 ## 🚀 Future Improvements
 
 - Automate the pipeline with an orchestrator (Airflow / Prefect)
