@@ -1,12 +1,12 @@
 # Power BI
 
-This folder will hold **`RetailSupplyChain.pbix`** — the interactive dashboard.
+This folder provides a **Power BI Desktop build kit**; a native `RetailSupplyChain.pbix` file has **not** been created or validated. The runnable interactive app is in [`../dashboard/`](../dashboard/). See [`BUILD_KIT.md`](BUILD_KIT.md) for the model, measures, reconciliation caveats and acceptance steps.
 
 The `.pbix` is authored in **Power BI Desktop** (Windows). Build it from the
 specifications in the repo:
 
 - **Model, pages, KPIs, slicers:** [`../docs/powerbi_design.md`](../docs/powerbi_design.md)
-- **All DAX measures:** [`../docs/dax_measures.md`](../docs/dax_measures.md)
+- **DAX design reference (validate measures against build kit):** [`../docs/dax_measures.md`](../docs/dax_measures.md)
 - **Data source:** the cleaned tables in [`../data/processed/`](../data/processed/)
 
 Rendered previews of every page are in

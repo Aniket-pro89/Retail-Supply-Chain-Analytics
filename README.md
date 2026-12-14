@@ -10,7 +10,7 @@
 > An end-to-end analytics project on a simulated Indian retail company
 > (**BharatMart Retail Pvt. Ltd.**) — from a normalized **PostgreSQL** database and
 > **Python** data pipeline to **60+ SQL business queries**, an **EDA notebook**, and a
-> six-page **Power BI** dashboard, capped with a stakeholder **business report**.
+> six-page **Power BI** dashboard blueprint, a runnable **10-view Streamlit app**, and a stakeholder **business report**.
 
 ---
 
@@ -18,8 +18,7 @@
 
 This project simulates how a data analyst supports a retail supply-chain
 operation: designing the database, cleaning and modelling the data, answering
-business questions in SQL, exploring trends in Python, visualising KPIs in Power
-BI, and translating findings into **quantified recommendations** for leadership.
+business questions in SQL, exploring trends in Python, visualising KPIs in Streamlit and Plotly, and translating findings into **quantified recommendations** for leadership.
 
 **Analysis window:** Jan 2023 – Jun 2025 (30 months) · **Currency:** ₹ INR
 
@@ -59,7 +58,8 @@ seasonality, discounts, delivery delays, and returns baked in.
 | **Database** | PostgreSQL 14+ (3NF schema, keys, constraints, indexes, views, stored procedures) |
 | **Data pipeline** | Python · pandas · NumPy (cleaning, feature engineering, encoding) |
 | **Analysis / EDA** | Jupyter · Matplotlib · Seaborn |
-| **BI / Dashboard** | Power BI (star schema, DAX, Power Query) |
+| **Dashboard** | Streamlit · Plotly (10 interactive views, light/dark modes, diagnostics) |
+| **BI specification** | Power BI star-schema/DAX/Power Query design kit (native .pbix pending) |
 | **Tooling** | Git · GitHub · VS Code · Excel |
 
 ## 🏛️ Architecture
@@ -72,7 +72,8 @@ flowchart LR
     C --> E[60+ SQL business queries]
     D --> F[(data/processed)]
     F --> G[EDA notebook<br/>Matplotlib charts]
-    F --> H[Power BI<br/>star schema + DAX]
+    F --> H[Streamlit<br/>interactive analytics]
+    F --> J[Power BI<br/>design/build kit]
     E --> I[Business Report]
     G --> I
     H --> I
@@ -125,7 +126,7 @@ the Power BI star schema; all three feed the final business report.
 | Top-20% Customer Revenue Share | **31.6%** |
 | Inventory at Cost | **₹104.4 Cr** |
 
-## 🖼️ Dashboard
+## 🖥️ Interactive analytics (runnable)\n\nThe **10-view Streamlit app** is implemented in [`dashboard/app.py`](dashboard/app.py):\nExecutive, Inventory, Warehouse, Supplier, Shipping, Customer, Product Explorer,\nCarrier Explorer, Scenario Lab and Data Quality. Includes per-session light/dark\ntoggle, previous-period comparisons, deep dives, explicit what-if assumptions,\nread-only source reconciliation and CSV export.\n\n```powershell\npython -m pip install -r dashboard/requirements.txt\npython -m streamlit run dashboard/app.py\n```\n\n- [Interactive app setup and validation](dashboard/README.md)\n- [Portfolio story and interviewer walkthrough](dashboard/PORTFOLIO_CASE_STUDY.md)\n- [Native Power BI Desktop build kit](powerbi/BUILD_KIT.md) (not a .pbix file)\n\n## 🖼️ Static preview images
 
 > Previews generated from the real project data (see
 > [`dashboard_images/`](dashboard_images/)). Build the interactive `.pbix` from
@@ -146,11 +147,10 @@ the Power BI star schema; all three feed the final business report.
   thin 14.7% margin, while Home & Kitchen earns 20.6%. → *retarget discounts.*
 - **Festive Q4 drives 34.8% of annual revenue** every year → *forecast-led pre-stocking.*
 - **15 Class-A SKUs (≈47%) generate ~70% of revenue** → *tiered inventory policy.*
-- **On-time delivery is only 58.2%**, feeding preventable returns → *carrier SLAs.*
+- **On-time delivery is only 58.2%** in recorded delivered shipments; this warrants investigation but **does not prove** that delays caused returns → *audit carrier SLAs and refund cases.*
 - **Top-3 suppliers = 53% of revenue-linked product** → *dual-source Class-A items.*
 
-Full analysis with quantified impact (**₹4–6 Cr/yr margin + ~₹10 Cr working
-capital**): [`reports/business_report.md`](reports/business_report.md).
+Illustrative opportunities (**₹4–6 Cr/yr margin + ~₹10 Cr working capital**) are **unvalidated scenario estimates, not achieved savings**; see assumptions in: [`reports/business_report.md`](reports/business_report.md).
 
 ## 📁 Folder Structure
 
@@ -206,6 +206,32 @@ psql -U postgres -d retail_supply_chain -f sql/insert_data.sql
 psql -U postgres -d retail_supply_chain -f sql/queries.sql
 ```
 
+## 🖥️ Live Interactive Dashboard (Streamlit)
+
+The repository now includes an **actual six-page interactive dashboard** built
+with Streamlit + Plotly, using the same tracked cleaned CSV datasets as this
+analysis. It is separate from the static PNG mockups and the planned Power BI
+`.pbix` (not yet built).
+
+- **Pages:** Executive · Inventory · Warehouse · Supplier · Shipping · Customer.
+- **Interactivity:** order-date, region, product category, customer segment,
+  supplier and warehouse filters; interactive hover; CSV export; filter reset.
+- **Accuracy:** distinct-order counting, completed-only revenue, validated joins,
+  shipping de-duplication, explicit snapshot inventory and refund semantics.
+- **Full setup, screenshots/deployment guidance, metric definitions and tests:**
+  [`dashboard/README.md`](dashboard/README.md).
+
+Start it from the repository root with:
+
+```bash
+python -m pip install -r dashboard/requirements.txt
+python -m streamlit run dashboard/app.py
+```
+
+> **Portfolio transparency:** The existing dashboard images are generated
+> static previews. The Streamlit app is interactive; it does **not** claim
+> to demonstrate a completed Power BI `.pbix` build.
+
 ## 🚀 Future Improvements
 
 - Automate the pipeline with an orchestrator (Airflow / Prefect)
@@ -237,7 +263,7 @@ aniketroybln6@gmail.com
   stored procedures.
 - Engineered a reproducible **pandas/NumPy** pipeline (cleaning, outlier handling,
   feature engineering, encoding) producing an analytics-ready dataset.
-- Delivered a **six-page Power BI dashboard** with a star schema and **~35 DAX
+- Documented a **six-page Power BI dashboard design** with a star schema and **~35 DAX
   measures** (YoY, MoM, on-time %, ABC, LTV), plus a stakeholder business report.
 - Identified that **58% on-time delivery** and **7% return leakage** were driving
   margin loss, and recommended carrier-SLA and packaging fixes to recover it.
