@@ -5,14 +5,41 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from analytics import load_model, filtered, headline, abc_products, customer_metrics, safe_div
+from insights import executive_insights, quality_audit
 
 ROOT=Path(__file__).resolve().parents[1]
-st.set_page_config(page_title="BharatMart | Retail Intelligence", page_icon="📦", layout="wide")
+st.set_page_config(page_title="BharatMart | Retail Intelligence", page_icon="📦", layout="wide", initial_sidebar_state="expanded")
 st.markdown("""<style>
-.stApp{background:#F5F8FC}.block-container{padding-top:1.5rem;max-width:1500px}
-h1,h2,h3{color:#172642}
-div[data-testid="stMetric"]{background:white;padding:16px;border:1px solid #E1E9F3;border-radius:12px}
-section[data-testid="stSidebar"]{background:#EEF3F9}
+:root { color-scheme: light; }
+.stApp {background:#F5F8FC !important;color:#172B46 !important}
+.block-container {padding-top:1.25rem; padding-bottom:3rem; max-width:1450px}
+[data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li, [data-testid="stMarkdownContainer"] h1,
+[data-testid="stMarkdownContainer"] h2, [data-testid="stMarkdownContainer"] h3,
+[data-testid="stMarkdownContainer"] h4, [data-testid="stWidgetLabel"] p {
+  color:#172B46 !important;
+}
+h1,h2,h3,h4 {letter-spacing:-0.025em}
+div[data-testid="stMetric"] {background:#FFFFFF !important;padding:16px 18px;
+  border:1px solid #DCE6F1;border-top:3px solid #087C88;
+  border-radius:13px;min-height:116px;box-shadow:0 3px 14px rgba(30,50,90,.06)}
+div[data-testid="stMetricLabel"],div[data-testid="stMetricLabel"] p
+  {color:#506682 !important;font-weight:650;font-size:.88rem}
+div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] *
+  {color:#14243D !important;font-weight:760}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p
+  {color:#536984 !important}
+section[data-testid="stSidebar"] {background:#EAF1F8 !important;border-right:1px solid #D8E4F1}
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] *
+  {color:#14243D !important}
+.hero-panel{padding:1.5rem 1.7rem;background:linear-gradient(115deg,#14243D,#20486A);
+  border-radius:16px;box-shadow:0 10px 26px rgba(20,36,61,.16);margin:0 0 1rem}
+.hero-panel .eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;
+  font-weight:760;color:#93E4DC}
+.hero-panel .hero-title{font-size:clamp(1.45rem,2.5vw,2.35rem);font-weight:780;
+  letter-spacing:-.03em;color:white !important;margin:.3rem 0 .35rem}
+.hero-panel .hero-subtitle{font-size:.96rem;color:#D6E6F2 !important}
 </style>""",unsafe_allow_html=True)
 BLUE,TEAL,ORANGE,RED="#456FE8","#009C97","#E9A23B","#D95C68"
 COLORS=[BLUE,TEAL,ORANGE,RED,"#8271CD","#54A685"]
@@ -38,7 +65,7 @@ except (FileNotFoundError, ValueError, pd.errors.ParserError) as e:
     st.error(f"Source data cannot be loaded safely: {e}")
     st.stop()
 st.sidebar.title("📦 BharatMart")
-page=st.sidebar.radio("Analytics view",["Executive","Inventory","Warehouse","Supplier","Shipping","Customer"])
+page=st.sidebar.radio("Analytics view",["Executive","Inventory","Warehouse","Supplier","Shipping","Customer","Data Quality"])
 st.sidebar.divider()
 st.sidebar.subheader("Global filters")
 if st.sidebar.button("↺ Reset filters",use_container_width=True):
@@ -63,8 +90,12 @@ f=filtered(model,start=start,end=end,regions=regions,categories=categories,
 s,inv,fac,d,ret=(f[k] for k in ["sales","inventory","facility","delivered","returns"])
 k=headline(f)
 st.sidebar.caption("Blank selection means All. Dates and customer segments do not filter static inventory. Region refers to sales region for transactions, facility region for inventory.")
-st.title("Retail Supply Chain Intelligence")
-st.caption(f"BharatMart Retail Pvt. Ltd. · Synthetic data · ₹ INR · Completed-order cohort {start} to {end}")
+st.markdown("""<div class="hero-panel">
+  <div class="eyebrow">BharatMart · Retail Intelligence Studio</div>
+  <div class="hero-title">Retail Supply Chain Intelligence</div>
+  <div class="hero-subtitle">From transactions to decisions · Sales · Inventory · Fulfillment · Customers</div>
+</div>""",unsafe_allow_html=True)
+st.caption(f"Simulated Indian retailer · ₹ INR · Completed-order cohort {start} to {end} · {k['orders']:,} matched orders")
 st.divider()
 
 if page=="Executive":
@@ -95,6 +126,15 @@ if page=="Executive":
         with c:
             seg=s.groupby("segment",as_index=False)["net_amount"].sum()
             chart(px.pie(seg,values="net_amount",names="segment",hole=.60,title="Sales by customer segment",color_discrete_sequence=COLORS))
+    if not s.empty:
+        st.subheader("Analyst briefing · evidence-backed signals")
+        st.caption("Dynamic observations from the selected cohort. Investigate before making causal claims or savings projections.")
+        for item in executive_insights(s,d,ret):
+            with st.container(border=True):
+                st.markdown(f"**{item['title']}**")
+                st.write(item["finding"])
+                st.caption("Suggested investigation: "+item["action"])
+                st.caption("Evidence & limitation: "+item["basis"])
     st.subheader("Returns and discount exposure")
     cards(("Gross discounts",money(k["discounts"])),("Refunds recorded",money(k["refunds"])),
           ("Refunds / completed sales",percent(k["refund_share"])),("Returned-line rate",percent(k["return_rate"])))
@@ -210,6 +250,31 @@ elif page=="Customer":
         st.subheader("Top customers")
         st.dataframe(customers.head(30),hide_index=True,use_container_width=True)
 
+elif page=="Data Quality":
+    st.header("Data quality & metric governance")
+    st.caption("Visible source-integrity checks, calculation definitions and dataset limitations.")
+    audit=quality_audit(model)
+    a,b,c=st.columns(3)
+    a.metric("Checks passed",f"{int(audit['Passed'].sum())} / {len(audit)}")
+    b.metric("Unmet checks",f"{len(audit)-int(audit['Passed'].sum())}")
+    c.metric("Source order lines",f"{len(model['orders']):,}")
+    st.dataframe(audit.assign(Status=audit["Passed"].map({True:"PASS",False:"REVIEW"}))
+        [["Validation rule","Status","Records checked"]],hide_index=True,use_container_width=True)
+    if not audit["Passed"].all():
+        st.error("Some source checks failed. Investigate before relying on reported KPIs.")
+    st.subheader("Business-metric definitions")
+    definitions=pd.DataFrame([
+        ["Completed sales","Sum of completed order-line net_amount","After discounts, before refunds"],
+        ["Merchandise gross profit","Completed sales minus quantity × product unit_cost","Excludes freight, refunds and operating overhead"],
+        ["Completed orders","Distinct completed order_id","Order line ≠ order"],
+        ["On-time delivery","On-time delivered shipments ÷ delivered with known outcome","Shipment one row per order"],
+        ["Return rate","Distinct returned completed order lines ÷ selected completed lines","Cohort filtered by original order date"],
+        ["Inventory value","Stock on hand × product unit cost","Single undated inventory snapshot"],
+        ["Supplier revenue exposure","Sales of products assigned to each supplier","Not vendor procurement spend"],
+        ["Repeat customer rate","Selected active customers with ≥2 completed orders ÷ active customers","Depends on selected period"]
+    ],columns=["Metric","Definition","Interpretation limit"])
+    st.dataframe(definitions,hide_index=True,use_container_width=True)
+    st.info("Portfolio dataset is synthetic. Observed associations are not proof of causation; savings opportunities have not been independently verified. Static inventory cannot support historical stock turnover or aging claims.")
 st.divider()
 st.subheader("Export the current selection")
 columns=["order_line_id","order_id","order_date","customer_id","product_id","product_name","category",
