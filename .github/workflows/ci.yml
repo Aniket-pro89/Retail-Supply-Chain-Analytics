@@ -23,6 +23,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pandas numpy matplotlib
+          pip install -r dashboard/requirements.txt
 
       - name: Regenerate dataset (reproducibility check)
         run: python python/generate_data.py
@@ -46,8 +47,10 @@ jobs:
           sys.exit(1 if bad else 0)
           PY
 
-      - name: Test dashboard metric calculations
+      - name: Test dashboard calculations, data reconciliation and Streamlit UI
+        env:
+          STREAMLIT_BROWSER_GATHER_USAGE_STATS: false
         run: python -m unittest discover -s dashboard/tests -v
 
       - name: Syntax check dashboard
-        run: python -m py_compile dashboard/app.py dashboard/analytics.py dashboard/insights.py
+        run: python -m py_compile dashboard/app.py dashboard/analytics.py dashboard/insights.py dashboard/theme.py dashboard/comparisons.py dashboard/scenarios.py dashboard/reconciliation.py
