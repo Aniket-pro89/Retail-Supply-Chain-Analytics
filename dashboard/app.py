@@ -6,41 +6,16 @@ import plotly.graph_objects as go
 import streamlit as st
 from analytics import load_model, filtered, headline, abc_products, customer_metrics, safe_div
 from insights import executive_insights, quality_audit
+from comparisons import comparison, monthly_growth, percent_delta, pp_delta
+from scenarios import logistics_scenario, inventory_scenario
+from theme import theme_css, style_figure, hero_html, palette
 
 ROOT=Path(__file__).resolve().parents[1]
 st.set_page_config(page_title="BharatMart | Retail Intelligence", page_icon="📦", layout="wide", initial_sidebar_state="expanded")
-st.markdown("""<style>
-:root { color-scheme: light; }
-.stApp {background:#F5F8FC !important;color:#172B46 !important}
-.block-container {padding-top:1.25rem; padding-bottom:3rem; max-width:1450px}
-[data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] p,
-[data-testid="stMarkdownContainer"] li, [data-testid="stMarkdownContainer"] h1,
-[data-testid="stMarkdownContainer"] h2, [data-testid="stMarkdownContainer"] h3,
-[data-testid="stMarkdownContainer"] h4, [data-testid="stWidgetLabel"] p {
-  color:#172B46 !important;
-}
-h1,h2,h3,h4 {letter-spacing:-0.025em}
-div[data-testid="stMetric"] {background:#FFFFFF !important;padding:16px 18px;
-  border:1px solid #DCE6F1;border-top:3px solid #087C88;
-  border-radius:13px;min-height:116px;box-shadow:0 3px 14px rgba(30,50,90,.06)}
-div[data-testid="stMetricLabel"],div[data-testid="stMetricLabel"] p
-  {color:#506682 !important;font-weight:650;font-size:.88rem}
-div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] *
-  {color:#14243D !important;font-weight:760}
-[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p
-  {color:#536984 !important}
-section[data-testid="stSidebar"] {background:#EAF1F8 !important;border-right:1px solid #D8E4F1}
-section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
-section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] *
-  {color:#14243D !important}
-.hero-panel{padding:1.5rem 1.7rem;background:linear-gradient(115deg,#14243D,#20486A);
-  border-radius:16px;box-shadow:0 10px 26px rgba(20,36,61,.16);margin:0 0 1rem}
-.hero-panel .eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;
-  font-weight:760;color:#93E4DC}
-.hero-panel .hero-title{font-size:clamp(1.45rem,2.5vw,2.35rem);font-weight:780;
-  letter-spacing:-.03em;color:white !important;margin:.3rem 0 .35rem}
-.hero-panel .hero-subtitle{font-size:.96rem;color:#D6E6F2 !important}
-</style>""",unsafe_allow_html=True)
+# Streamlit-native per-session toggle; CSS/Plotly both use the same selected palette.
+if "bm_dark" not in st.session_state:
+    st.session_state["bm_dark"] = False
+st.markdown(theme_css(st.session_state["bm_dark"]), unsafe_allow_html=True)
 BLUE,TEAL,ORANGE,RED="#456FE8","#009C97","#E9A23B","#D95C68"
 COLORS=[BLUE,TEAL,ORANGE,RED,"#8271CD","#54A685"]
 def money(x):
@@ -49,13 +24,12 @@ def money(x):
     return sign+(f"₹{v/1e7:,.2f} Cr" if v>=1e7 else f"₹{v/1e5:,.2f} L" if v>=1e5 else f"₹{v:,.0f}")
 def percent(x): return "—" if pd.isna(x) else f"{x:.1%}"
 def chart(fig):
-    fig.update_layout(height=350,margin=dict(l=10,r=10,t=55,b=20),
-        paper_bgcolor="white",plot_bgcolor="white",font=dict(color="#172642"),title_font_size=16)
-    fig.update_xaxes(showgrid=False)
-    fig.update_yaxes(gridcolor="#EEF1F6")
+    style_figure(fig, st.session_state.get("bm_dark",False))
     st.plotly_chart(fig,use_container_width=True,config={"displaylogo":False})
 def cards(*pairs):
-    for c,(label,val) in zip(st.columns(len(pairs)),pairs):c.metric(label,val)
+    for c,(label,val) in zip(st.columns(len(pairs)),pairs):
+        with c:
+            st.metric(label,val)
 def bar(data,x,y,title,color=BLUE):
     chart(px.bar(data,x=x,y=y,orientation="h",title=title,color_discrete_sequence=[color]))
 @st.cache_data
@@ -65,7 +39,9 @@ except (FileNotFoundError, ValueError, pd.errors.ParserError) as e:
     st.error(f"Source data cannot be loaded safely: {e}")
     st.stop()
 st.sidebar.title("📦 BharatMart")
-page=st.sidebar.radio("Analytics view",["Executive","Inventory","Warehouse","Supplier","Shipping","Customer","Data Quality"])
+dark_mode = st.sidebar.toggle("🌙 Dark mode", key="bm_dark", help="Switch all dashboard surfaces and charts between accessible light and dark palettes.")
+st.markdown(theme_css(dark_mode), unsafe_allow_html=True)
+page=st.sidebar.radio("Analytics view",["Executive","Inventory","Warehouse","Supplier","Shipping","Customer","Product Explorer","Carrier Explorer","Scenario Lab","Data Quality"])
 st.sidebar.divider()
 st.sidebar.subheader("Global filters")
 if st.sidebar.button("↺ Reset filters",use_container_width=True):
@@ -89,12 +65,9 @@ f=filtered(model,start=start,end=end,regions=regions,categories=categories,
     segments=segments,suppliers=suppliers,warehouses=[warehouse_labels[w] for w in selected_wh])
 s,inv,fac,d,ret=(f[k] for k in ["sales","inventory","facility","delivered","returns"])
 k=headline(f)
-st.sidebar.caption("Blank selection means All. Dates and customer segments do not filter static inventory. Region refers to sales region for transactions, facility region for inventory.")
-st.markdown("""<div class="hero-panel">
-  <div class="eyebrow">BharatMart · Retail Intelligence Studio</div>
-  <div class="hero-title">Retail Supply Chain Intelligence</div>
-  <div class="hero-subtitle">From transactions to decisions · Sales · Inventory · Fulfillment · Customers</div>
-</div>""",unsafe_allow_html=True)
+st.sidebar.caption("Empty filter = All. Historical dates/customer segments do not filter static stock. Region represents transaction region for sales and facility region for inventory.")
+st.sidebar.caption("Dashboard mode: " + ("Dark" if dark_mode else "Light") + " · Synthetic data")
+st.markdown(hero_html(), unsafe_allow_html=True)
 st.caption(f"Simulated Indian retailer · ₹ INR · Completed-order cohort {start} to {end} · {k['orders']:,} matched orders")
 st.divider()
 
