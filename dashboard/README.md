@@ -1,8 +1,8 @@
 # BharatMart — Interactive Retail Supply Chain Dashboard
 
-> **Accessibility update:** Version 2 uses a fixed, high-contrast light theme (`.streamlit/config.toml`) to prevent washed-out labels when Windows/browser dark mode is active. The UI also includes a dynamic executive analyst briefing and a **Data Quality** page with source validation rules and KPI definitions. Restart Streamlit from the repository root after pulling the branch.
+> **Accessibility:** A functional per-session **🌙 Dark mode** sidebar switch applies coordinated accessible palettes to page surfaces, KPI cards, inputs, labels and Plotly charts. This works alongside the startup light theme in `.streamlit/config.toml`. Restart Streamlit from the repository root after updating the branch.
 
-A seven-page **Streamlit + Plotly** app that uses the project's committed, synthetic,
+A ten-view **Streamlit + Plotly** app that uses the project's committed, synthetic,
 processed CSV files. It is distinct from the static PNG previews and the proposed
 Power BI `.pbix` (which is **not** present in the repository).
 
@@ -51,7 +51,7 @@ git pull --ff-only
 | Supplier | Revenue exposure, rating, lead time, concentration |
 | Shipping | Delivered on-time rate, carrier comparison, shipping cost, delays |
 | Customer | Repeat rate, customer value concentration, customer ranking |
-| Data Quality | Integrity checks, metric definitions, and transparent limitations |
+| Data Quality | Source integrity, 10 reconciliation measures, definitions and limitations |\n| Product Explorer | Individual SKU sales, margin, discounts, region and monthly drilldown |\n| Carrier Explorer | Carrier service mix, delay severity and exception table |\n| Scenario Lab | Freight and inventory sensitivities; explicit non-predictive assumptions |
 
 Sidebar filters: completed order date, region, product category, customer segment,
 supplier, and warehouse. Charts support hover and standard Plotly actions.
@@ -93,10 +93,11 @@ real vendor spend or realized return on investment is claimed.
 
 ```bash
 python -m unittest discover -s dashboard/tests -v
-python -m py_compile dashboard/app.py dashboard/analytics.py dashboard/insights.py
+python -m py_compile dashboard/app.py dashboard/analytics.py dashboard/insights.py dashboard/comparisons.py dashboard/theme.py dashboard/scenarios.py dashboard/reconciliation.py\npython dashboard/bi_contract.py
 ```
 
 Tests cover distinct-order vs. line grain, cancellation exclusions, revenue,
 COGS, refunds, shipment deduplication, filter scope, blank periods, ABC behavior,
 and invalid duplicate primary keys. This Streamlit app complements the
 Power BI blueprint in `docs/powerbi_design.md`.
+\n## Browser QA and release evidence\n\nGitHub Actions runs Streamlit AppTest and Chromium Playwright smoke testing\n(`dashboard/tests/browser_e2e.py`) against a local app launched from the\nrepository root, including dark/light theme CSS, ten pages, and browser errors.\nCheck the actual latest workflow conclusion and its screenshots before claiming\na verified release. Manual checks still required: small screens, keyboard\naccessibility, cross-browser contrast, every filter combination, CSV download,\nand live deployment health.\n\nTo run the browser suite yourself, first start Streamlit in one terminal; then\nrun `python -m pip install playwright`, `python -m playwright install chromium`,\nand `python dashboard/tests/browser_e2e.py` in another terminal.\n\nFor comparison and stakeholder narrative see\n[`PORTFOLIO_CASE_STUDY.md`](PORTFOLIO_CASE_STUDY.md). For native Power BI\nreport construction see [`../powerbi/BUILD_KIT.md`](../powerbi/BUILD_KIT.md).\n\n### Publishing (when tests pass)\n\nAfter merging the reviewed PR, connect this repository to Streamlit Community\nCloud and set app entrypoint to `dashboard/app.py` on `main`. Confirm build uses\n`dashboard/requirements.txt`. Only the synthetic CSVs may be published. Verify\nall ten routes, toggle, filter, export and browser screenshots in the deployed\nURL. Add the final verified URL under the primary GitHub README header.\n
