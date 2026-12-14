@@ -10,7 +10,7 @@
 > An end-to-end analytics project on a simulated Indian retail company
 > (**BharatMart Retail Pvt. Ltd.**) — from a normalized **PostgreSQL** database and
 > **Python** data pipeline to **60+ SQL business queries**, an **EDA notebook**, and a
-> six-page **Power BI** dashboard, capped with a stakeholder **business report**.
+> six-page **Power BI** dashboard blueprint, a runnable **10-view Streamlit app**, and a stakeholder **business report**.
 
 ---
 
@@ -18,8 +18,7 @@
 
 This project simulates how a data analyst supports a retail supply-chain
 operation: designing the database, cleaning and modelling the data, answering
-business questions in SQL, exploring trends in Python, visualising KPIs in Power
-BI, and translating findings into **quantified recommendations** for leadership.
+business questions in SQL, exploring trends in Python, visualising KPIs in Streamlit and Plotly, and translating findings into **quantified recommendations** for leadership.
 
 **Analysis window:** Jan 2023 – Jun 2025 (30 months) · **Currency:** ₹ INR
 
@@ -59,7 +58,8 @@ seasonality, discounts, delivery delays, and returns baked in.
 | **Database** | PostgreSQL 14+ (3NF schema, keys, constraints, indexes, views, stored procedures) |
 | **Data pipeline** | Python · pandas · NumPy (cleaning, feature engineering, encoding) |
 | **Analysis / EDA** | Jupyter · Matplotlib · Seaborn |
-| **Dashboard** | Streamlit · Plotly (10 interactive views, light/dark modes, diagnostics) |\n| **BI specification** | Power BI star-schema/DAX/Power Query design kit (native .pbix pending) |
+| **Dashboard** | Streamlit · Plotly (10 interactive views, light/dark modes, diagnostics) |
+| **BI specification** | Power BI star-schema/DAX/Power Query design kit (native .pbix pending) |
 | **Tooling** | Git · GitHub · VS Code · Excel |
 
 ## 🏛️ Architecture
@@ -72,7 +72,8 @@ flowchart LR
     C --> E[60+ SQL business queries]
     D --> F[(data/processed)]
     F --> G[EDA notebook<br/>Matplotlib charts]
-    F --> H[Power BI<br/>star schema + DAX]
+    F --> H[Streamlit<br/>interactive analytics]
+    F --> J[Power BI<br/>design/build kit]
     E --> I[Business Report]
     G --> I
     H --> I
@@ -149,8 +150,7 @@ the Power BI star schema; all three feed the final business report.
 - **On-time delivery is only 58.2%** in recorded delivered shipments; this warrants investigation but **does not prove** that delays caused returns → *audit carrier SLAs and refund cases.*
 - **Top-3 suppliers = 53% of revenue-linked product** → *dual-source Class-A items.*
 
-Full analysis with quantified impact (**₹4–6 Cr/yr margin + ~₹10 Cr working
-capital**): [`reports/business_report.md`](reports/business_report.md).
+Illustrative opportunities (**₹4–6 Cr/yr margin + ~₹10 Cr working capital**) are **unvalidated scenario estimates, not achieved savings**; see assumptions in: [`reports/business_report.md`](reports/business_report.md).
 
 ## 📁 Folder Structure
 
@@ -263,7 +263,7 @@ aniketroybln6@gmail.com
   stored procedures.
 - Engineered a reproducible **pandas/NumPy** pipeline (cleaning, outlier handling,
   feature engineering, encoding) producing an analytics-ready dataset.
-- Delivered a **six-page Power BI dashboard** with a star schema and **~35 DAX
+- Documented a **six-page Power BI dashboard design** with a star schema and **~35 DAX
   measures** (YoY, MoM, on-time %, ABC, LTV), plus a stakeholder business report.
 - Identified that **58% on-time delivery** and **7% return leakage** were driving
   margin loss, and recommended carrier-SLA and packaging fixes to recover it.
