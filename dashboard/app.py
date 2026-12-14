@@ -77,6 +77,21 @@ if page=="Executive":
           ("Gross margin",percent(k["margin"])),("Completed orders",f"{k['orders']:,}"),
           ("Average order value",money(k["aov"])))
     st.caption("Completed sales are after discounts but before refunds. Gross profit excludes shipping, returns and overhead.")
+    # A comparable window has exactly the same number of calendar days.
+    selected_filters = dict(regions=regions, categories=categories, segments=segments,
+                            suppliers=suppliers, warehouses=[warehouse_labels[w] for w in selected_wh])
+    compare = comparison(model, start=start, end=end, filters=selected_filters)
+    st.subheader("Performance vs previous equal-length period")
+    st.caption(compare["note"] + f" Reference window: {compare['reference_start']} to {compare['reference_end']}.")
+    if compare["qualified"]:
+        growth = compare["growth"]
+        cards(("Sales movement", percent_delta(growth["revenue"])),
+              ("Profit movement", percent_delta(growth["profit"])),
+              ("Order movement", percent_delta(growth["orders"])),
+              ("Margin movement", pp_delta(growth["margin_pp"])))
+    else:
+        st.info("Previous-period comparison is not available for this selected window because an equally long preceding period falls outside the dataset. Narrow the date range to enable it.")
+
     if s.empty:st.info("No completed orders match these filters.")
     else:
         trend=s.set_index("order_date")["net_amount"].resample("MS").sum().reset_index()
@@ -108,6 +123,14 @@ if page=="Executive":
                 st.write(item["finding"])
                 st.caption("Suggested investigation: "+item["action"])
                 st.caption("Evidence & limitation: "+item["basis"])
+    if not s.empty:
+        st.subheader("Commercial performance detail")
+        detail=monthly_growth(s)
+        with st.expander("Month-by-month revenue and month-on-month change"):
+            st.caption("The first month has no comparison. Selected date boundaries can include partial months; these are not full-month growth estimates.")
+            st.dataframe(detail,hide_index=True,use_container_width=True)
+            st.download_button("Export monthly comparison",detail.to_csv(index=False),
+                               file_name="bharatmart_monthly_comparison.csv",mime="text/csv")
     st.subheader("Returns and discount exposure")
     cards(("Gross discounts",money(k["discounts"])),("Refunds recorded",money(k["refunds"])),
           ("Refunds / completed sales",percent(k["refund_share"])),("Returned-line rate",percent(k["return_rate"])))
@@ -222,6 +245,101 @@ elif page=="Customer":
         with b:bar(customers.groupby("region",as_index=False)["customer_id"].nunique().sort_values("customer_id"),"customer_id","region","Active customers by region",TEAL)
         st.subheader("Top customers")
         st.dataframe(customers.head(30),hide_index=True,use_container_width=True)
+
+elif page=="Product Explorer":
+    st.header("SKU & category investigation")
+    st.caption("Filter context comes from the sidebar. Select any SKU with completed sales to inspect drivers of gross merchandise margin.")
+    if s.empty:
+        st.info("No completed sales in the selected cohort.")
+    else:
+        grouped=s.groupby(["product_id","product_name","category"],as_index=False).agg(
+           net_sales=("net_amount","sum"),cost=("cost_amount","sum"),gross_profit=("gross_profit","sum"),
+           units=("quantity","sum"),order_count=("order_id","nunique"),discounted_gross=("gross_amount","sum"))
+        grouped["gross_margin_pct"]=grouped["gross_profit"]/grouped["net_sales"].replace(0,float("nan"))*100
+        grouped["discount_pct"]=(grouped["discounted_gross"]-grouped["net_sales"])/grouped["discounted_gross"].replace(0,float("nan"))*100
+        labels={f"{row.product_name} · {row.product_id}":row.product_id for row in grouped.itertuples()}
+        choice=st.selectbox("Select a product",["Choose product"]+list(labels))
+        if choice!="Choose product":
+            pid=labels[choice]
+            current=grouped[grouped["product_id"].eq(pid)].iloc[0]
+            subset=s[s["product_id"].eq(pid)]
+            cards(("Product sales",money(current["net_sales"])),("Gross profit",money(current["gross_profit"])),
+                  ("Gross margin",f"{current['gross_margin_pct']:.1f}%"),
+                  ("Completed orders",f"{current['order_count']:,}"))
+            a,b=st.columns(2)
+            with a:
+                trend=subset.groupby(subset["order_date"].dt.to_period("M"))["net_amount"].sum().reset_index()
+                trend["order_date"]=trend["order_date"].astype(str)
+                chart(px.line(trend,x="order_date",y="net_amount",markers=True,
+                    title="Product sales by order month",color_discrete_sequence=[BLUE]))
+            with b:
+                region=subset.groupby("region",as_index=False)["net_amount"].sum().sort_values("net_amount")
+                bar(region,"net_amount","region","Product sales by region",TEAL)
+            st.caption("Cost is quantity × product master unit cost; no accounting for historic cost changes. Discount % is sales-weighted using the available gross amounts.")
+        st.subheader("SKU ranking · inspect margin and discount together")
+        st.dataframe(grouped.sort_values("net_sales",ascending=False).round(2),
+                     hide_index=True,use_container_width=True)
+        st.download_button("Export SKU analysis",grouped.to_csv(index=False),
+                           file_name="bharatmart_sku_analysis.csv",mime="text/csv")
+
+elif page=="Carrier Explorer":
+    st.header("Delivery failure investigation")
+    st.caption("Carrier comparison considers only delivered shipments for completed orders matching sidebar filters.")
+    if d.empty: st.info("No delivered shipment data for the selected cohort.")
+    else:
+        carrier=st.selectbox("Carrier",["All carriers"]+sorted(d["carrier"].dropna().unique().tolist()))
+        scoped=d if carrier=="All carriers" else d[d["carrier"].eq(carrier)]
+        ontime=scoped["on_time"].dropna()
+        cards(("Delivered orders",f"{len(scoped):,}"),
+              ("On-time / known",percent(safe_div(ontime.sum(),len(ontime)))),
+              ("Mean days",f"{scoped['actual_days'].mean():.1f}" if len(scoped) else "—"),
+              ("Delivered freight",money(scoped["shipping_cost"].sum())))
+        scored=scoped.copy()
+        scored["days_late"]=(scored["actual_days"]-scored["promised_days"]).clip(lower=0)
+        scored["delay_band"]=pd.cut(scored["days_late"],[-.01,0,2,5,float("inf")],
+                                    labels=["On time","1–2 days","3–5 days","6+ days"])
+        a,b=st.columns(2)
+        with a:
+            freq=scored.groupby("delay_band",observed=True).size().reset_index(name="shipments")
+            chart(px.bar(freq,x="delay_band",y="shipments",title="Delay severity",
+                         color_discrete_sequence=[TEAL]))
+        with b:
+            modes=scored.groupby("ship_mode",as_index=False).agg(
+                deliveries=("order_id","count"),ontime=("on_time","mean"))
+            modes["on_time_pct"]=100*modes["ontime"]
+            chart(px.bar(modes,x="ship_mode",y="on_time_pct",title="On-time rate by service mode",
+                         color_discrete_sequence=[BLUE]))
+        st.subheader("Drill-down: deliveries exceeding promised days")
+        st.dataframe(scored[scored["days_late"].gt(0)][["order_id","carrier","ship_mode","order_date",
+                     "promised_days","actual_days","days_late","shipping_cost"]]
+                     .sort_values("days_late",ascending=False),hide_index=True,use_container_width=True)
+        st.caption("Outcomes do not establish the cause of delay. Carrier mix, geography and service classes may confound comparisons.")
+
+elif page=="Scenario Lab":
+    st.header("What-if scenario lab")
+    st.warning("All scenario outputs are hypothetical arithmetic, not forecasts or validated achievable savings. Changing assumptions does not alter underlying project records.")
+    tab_log,tab_stock=st.tabs(["Freight savings sensitivity","Inventory working-capital sensitivity"])
+    with tab_log:
+        freight=float(d["shipping_cost"].sum())
+        st.caption("Baseline is freight spend on delivered orders from the selected completed-order cohort.")
+        rate=st.slider("Hypothetical freight saving (%)",min_value=0.0,max_value=40.0,value=5.0,step=.5,key="freight_rate")
+        cost=st.number_input("One-time implementation expense (₹)",min_value=0.0,value=0.0,step=1000.0,key="freight_cost")
+        out=logistics_scenario(len(d),freight,freight_saving_pct=rate,implementation_cost=cost)
+        cards(("Selected delivered freight",money(out["baseline_freight"])),
+              ("Hypothetical gross saving",money(out["gross_saving"])),
+              ("After one-time expense",money(out["net_saving"])))
+        st.caption(f"Break-even saving rate on this cohort: {out['break_even_pct']:.2f}%." if pd.notna(out["break_even_pct"]) else "Break-even is not defined without qualifying freight spend.")
+        st.info("What would substantiate this scenario? Carrier proposals, shipment volume guarantees, actual freight invoices, service levels, and pilot results.")
+    with tab_stock:
+        stock=float(inv["stock_value"].sum())
+        st.caption("Baseline is undated inventory-at-cost snapshot under selected facility/product filters. No historical turns, stockouts or demand forecasts are modeled.")
+        release=st.slider("Illustrative inventory value reduction (%)",0.0,35.0,5.0,.5,key="inventory_release")
+        carry=st.slider("Assumed annual cost of carrying inventory (%)",0.0,50.0,15.0,.5,key="inventory_carry")
+        out=inventory_scenario(stock,working_capital_release_pct=release,unit_holding_cost_pct_annual=carry)
+        cards(("Snapshot stock value",money(out["stock_value"])),
+              ("Illustrative capital release",money(out["illustrative_capital_release"])),
+              ("Annual carrying-cost arithmetic",money(out["illustrative_annual_carry_reduction"])))
+        st.info("Check stockout service levels, supplier lead times, minimum-order quantities and demand volatility before claiming actual realizable release.")
 
 elif page=="Data Quality":
     st.header("Data quality & metric governance")
