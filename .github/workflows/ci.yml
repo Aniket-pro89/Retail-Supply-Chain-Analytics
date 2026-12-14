@@ -45,3 +45,9 @@ jobs:
               bad += n
           sys.exit(1 if bad else 0)
           PY
+
+      - name: Test dashboard metric calculations
+        run: python -m unittest discover -s dashboard/tests -v
+
+      - name: Syntax check dashboard
+        run: python -m py_compile dashboard/app.py dashboard/analytics.py
