@@ -8,6 +8,7 @@ from analytics import load_model, filtered, headline, abc_products, customer_met
 from insights import executive_insights, quality_audit
 from comparisons import comparison, monthly_growth, percent_delta, pp_delta
 from scenarios import logistics_scenario, inventory_scenario
+from reconciliation import reconcile
 from theme import theme_css, style_figure, hero_html, palette
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -353,6 +354,14 @@ elif page=="Data Quality":
         [["Validation rule","Status","Records checked"]],hide_index=True,use_container_width=True)
     if not audit["Passed"].all():
         st.error("Some source checks failed. Investigate before relying on reported KPIs.")
+    st.subheader("Independent source-to-dashboard reconciliation")
+    st.caption("All completed orders across the full source period; compare calculations directly from normalized processed CSVs with joined dashboard facts.")
+    rec=reconcile(model)
+    cards(("Reconciled measures",f"{int(rec['Matched'].sum())} / {len(rec)}"),
+          ("Unreconciled measures",f"{len(rec)-int(rec['Matched'].sum())}"))
+    st.dataframe(rec,hide_index=True,use_container_width=True)
+    if not rec["Matched"].all(): st.error("Reconciliation differences detected. Do not publish KPIs before investigating.")
+    else: st.success("All available completed-order facts reconcile within declared tolerances.")
     st.subheader("Business-metric definitions")
     definitions=pd.DataFrame([
         ["Completed sales","Sum of completed order-line net_amount","After discounts, before refunds"],
