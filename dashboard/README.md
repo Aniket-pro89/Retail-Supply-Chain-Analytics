@@ -1,6 +1,8 @@
 # BharatMart — Interactive Retail Supply Chain Dashboard
 
-A six-page **Streamlit + Plotly** app that uses the project's committed, synthetic,
+> **Accessibility update:** Version 2 uses a fixed, high-contrast light theme (`.streamlit/config.toml`) to prevent washed-out labels when Windows/browser dark mode is active. The UI also includes a dynamic executive analyst briefing and a **Data Quality** page with source validation rules and KPI definitions. Restart Streamlit from the repository root after pulling the branch.
+
+A seven-page **Streamlit + Plotly** app that uses the project's committed, synthetic,
 processed CSV files. It is distinct from the static PNG previews and the proposed
 Power BI `.pbix` (which is **not** present in the repository).
 
@@ -26,6 +28,19 @@ choose `dashboard/requirements.txt` for dependencies (or ensure Streamlit
 detects it). These files are intentionally synthetic; do not expose real
 customer records on a public deployment.
 
+## Update an existing local checkout
+
+From the repository folder in PowerShell:
+
+```powershell
+git switch feature/interactive-retail-dashboard
+git pull --ff-only
+# Stop any running Streamlit instance first (Ctrl+C).
+.\.venv\Scripts\python.exe -m streamlit run dashboard\app.py
+```
+
+**Important:** Start the app from the repository root (not the `dashboard` folder) so Streamlit reads `.streamlit/config.toml`. Use a hard browser refresh (`Ctrl+Shift+R`) after restarting if cached styles persist. If you change theme from the Streamlit menu, reset it to the application's light theme.
+
 ## Interactive sections
 
 | View | Highlights |
@@ -36,6 +51,7 @@ customer records on a public deployment.
 | Supplier | Revenue exposure, rating, lead time, concentration |
 | Shipping | Delivered on-time rate, carrier comparison, shipping cost, delays |
 | Customer | Repeat rate, customer value concentration, customer ranking |
+| Data Quality | Integrity checks, metric definitions, and transparent limitations |
 
 Sidebar filters: completed order date, region, product category, customer segment,
 supplier, and warehouse. Charts support hover and standard Plotly actions.
@@ -77,7 +93,7 @@ real vendor spend or realized return on investment is claimed.
 
 ```bash
 python -m unittest discover -s dashboard/tests -v
-python -m py_compile dashboard/app.py dashboard/analytics.py
+python -m py_compile dashboard/app.py dashboard/analytics.py dashboard/insights.py
 ```
 
 Tests cover distinct-order vs. line grain, cancellation exclusions, revenue,
