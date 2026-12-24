@@ -8,13 +8,15 @@ Power BI `.pbix` (which is **not** present in the repository).
 
 ## Run locally
 
-From the repository root with Python 3.10+:
+From the repository root with Python 3.12:
 
 ```bash
 python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # macOS/Linux: source .venv/bin/activate
 python -m pip install -r dashboard/requirements.txt
+python python/generate_data.py
+python python/build_pipeline.py
 python -m streamlit run dashboard/app.py
 ```
 
@@ -33,7 +35,7 @@ customer records on a public deployment.
 From the repository folder in PowerShell:
 
 ```powershell
-git switch feature/interactive-retail-dashboard
+git switch fix/analytical-integrity
 git pull --ff-only
 # Stop any running Streamlit instance first (Ctrl+C).
 .\.venv\Scripts\python.exe -m streamlit run dashboard\app.py
@@ -51,7 +53,10 @@ git pull --ff-only
 | Supplier | Revenue exposure, rating, lead time, concentration |
 | Shipping | Delivered on-time rate, carrier comparison, shipping cost, delays |
 | Customer | Repeat rate, customer value concentration, customer ranking |
-| Data Quality | Source integrity, 10 reconciliation measures, definitions and limitations |\n| Product Explorer | Individual SKU sales, margin, discounts, region and monthly drilldown |\n| Carrier Explorer | Carrier service mix, delay severity and exception table |\n| Scenario Lab | Freight and inventory sensitivities; explicit non-predictive assumptions |
+| Data Quality | Source integrity, Business invariants and 10 reconciliation measures, definitions and limitations |
+| Product Explorer | Individual SKU sales, margin, discounts, region and monthly drilldown |
+| Carrier Explorer | Carrier service mix, delay severity and exception table |
+| Scenario Lab | Freight and inventory sensitivities; explicit non-predictive assumptions |
 
 Sidebar filters: completed order date, region, product category, customer segment,
 supplier, and warehouse. Charts support hover and standard Plotly actions.
@@ -70,7 +75,7 @@ filters from the sidebar.
   uses Delivered orders with known outcomes.
 - **Returns:** match by original `order_line_id`, within the selected original
   completed **order-date cohort**. Returns are not filtered by return date.
-- **Inventory:** static, undated product × warehouse snapshot. Date and customer
+- **Inventory:** static, 30 June 2025 product × warehouse snapshot. Date and customer
   segment filters do not alter snapshot metrics. Reorder alerts count
   product–warehouse rows, not globally unique product IDs.
 - **Warehouse utilization:** complete facility inventory divided by complete

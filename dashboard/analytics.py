@@ -5,23 +5,27 @@ order-grained, and inventory is a product/warehouse *snapshot* (not history).
 """
 from pathlib import Path
 import math
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'python'))
+from validate_data import assert_valid
 import pandas as pd
 
 FILES = {
-    "orders": "orders_clean.csv", "products": "products_clean.csv",
+    "employees": "employees_clean.csv", "orders": "orders_clean.csv", "products": "products_clean.csv",
     "suppliers": "suppliers_clean.csv", "customers": "customers_clean.csv",
     "warehouses": "warehouses_clean.csv", "inventory": "inventory_clean.csv",
     "shipping": "shipping_clean.csv", "returns": "returns_clean.csv",
 }
 REQUIRED = {
-    "orders": {"order_line_id", "order_id", "order_date", "customer_id", "product_id", "warehouse_id", "region", "quantity", "net_amount", "gross_amount", "order_status"},
-    "products": {"product_id", "product_name", "category", "supplier_id", "unit_cost"},
+    "employees": {"employee_id", "hire_date"},
+    "orders": {"employee_id", "unit_price", "discount", "order_line_id", "order_id", "order_date", "customer_id", "product_id", "warehouse_id", "region", "quantity", "net_amount", "gross_amount", "order_status"},
+    "products": {"product_id", "product_name", "category", "supplier_id", "unit_cost", "unit_price"},
     "suppliers": {"supplier_id", "supplier_name", "rating", "lead_time_days"},
-    "customers": {"customer_id", "customer_name", "segment"},
+    "customers": {"customer_id", "customer_name", "segment", "signup_date"},
     "warehouses": {"warehouse_id", "warehouse_name", "region", "capacity_units"},
-    "inventory": {"product_id", "warehouse_id", "stock_on_hand", "reorder_level", "safety_stock"},
-    "shipping": {"order_id", "carrier", "ship_mode", "ship_status", "on_time", "actual_days", "promised_days", "shipping_cost"},
-    "returns": {"return_id", "order_line_id", "reason", "refund_amount"},
+    "inventory": {"product_id", "warehouse_id", "stock_on_hand", "reorder_level", "safety_stock", "last_restock_date"},
+    "shipping": {"shipping_id", "ship_date", "delivery_date", "order_id", "carrier", "ship_mode", "ship_status", "on_time", "actual_days", "promised_days", "shipping_cost"},
+    "returns": {"return_id", "return_date", "product_id", "order_id", "order_line_id", "reason", "refund_amount"},
 }
 
 
@@ -44,7 +48,7 @@ def load_model(folder: Path) -> dict[str, pd.DataFrame]:
             raise ValueError(f"{filename}: missing columns {sorted(missing)}")
         raw[name] = frame
 
-    for name, col in (("orders", "order_line_id"), ("products", "product_id"),
+    for name, col in (("employees", "employee_id"), ("orders", "order_line_id"), ("products", "product_id"),
                       ("suppliers", "supplier_id"), ("customers", "customer_id"),
                       ("warehouses", "warehouse_id"), ("shipping", "order_id"),
                       ("returns", "return_id")):
@@ -52,6 +56,8 @@ def load_model(folder: Path) -> dict[str, pd.DataFrame]:
     _unique(raw["inventory"], ["product_id", "warehouse_id"], "inventory")
     if (raw["orders"].groupby("order_id")["order_status"].nunique() > 1).any():
         raise ValueError("Conflicting order statuses within the same order_id")
+
+    raw["business_checks"] = assert_valid(raw)
 
     for name, cols in {
         "orders": ["quantity", "net_amount", "gross_amount"],
@@ -163,8 +169,10 @@ def abc_products(sales: pd.DataFrame) -> pd.DataFrame:
     total = product["revenue"].sum()
     product["share"] = product["revenue"] / total if total > 0 else 0.0
     product["cum_share"] = product["share"].cumsum()
-    previous = product["cum_share"] - product["share"]
-    product["abc"] = previous.map(lambda x: "A" if x < .70 else ("B" if x < .90 else "C"))
+    cents = (product["revenue"] * 100).round().astype("int64")
+    previous = cents.cumsum() - cents
+    total_cents = int(cents.sum())
+    product["abc"] = previous.map(lambda x: "A" if 100*x < 70*total_cents else ("B" if 100*x < 90*total_cents else "C"))
     return product
 
 

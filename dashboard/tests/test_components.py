@@ -45,7 +45,7 @@ class DashboardComponentTests(unittest.TestCase):
             "order_date":pd.to_datetime(["2024-01-01","2024-02-01"]),
             "order_id":["O1","O2"],"net_amount":[100,120]
         })
-        r=monthly_growth(frame)
+        r=monthly_growth(frame,'2024-01-01','2024-02-29')
         self.assertTrue(pd.isna(r.iloc[0]["mom_growth"]))
         self.assertAlmostEqual(r.iloc[1]["mom_growth"], .2)
         self.assertEqual(percent_delta(.2),"+20.0%")

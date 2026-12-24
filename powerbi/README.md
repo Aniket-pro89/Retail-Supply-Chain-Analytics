@@ -1,3 +1,5 @@
+> Design only; not built or tested in Power BI Desktop. The authoritative definitions and retrospective cohort/snapshot conventions are in docs/metric_contract.md.
+
 # Power BI
 
 This folder provides a **Power BI Desktop build kit**; a native `RetailSupplyChain.pbix` file has **not** been created or validated. The runnable interactive app is in [`../dashboard/`](../dashboard/). See [`BUILD_KIT.md`](BUILD_KIT.md) for the model, measures, reconciliation caveats and acceptance steps.

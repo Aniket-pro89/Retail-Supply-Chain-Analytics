@@ -61,6 +61,7 @@ div[data-testid="stMetric"] {
   font-size: clamp(1.18rem, 1.65vw, 1.86rem) !important;
   line-height: 1.3 !important; letter-spacing: -.022em !important;
   overflow: visible !important; text-overflow: clip !important;
+  white-space: normal !important; overflow-wrap: anywhere !important;
 }
 [data-testid="stMetricDelta"] *, [data-testid="stMetricDelta"] {
   font-size: .81rem !important;

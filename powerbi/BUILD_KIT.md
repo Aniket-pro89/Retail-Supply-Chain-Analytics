@@ -1,3 +1,5 @@
+> Design only; not built or tested in Power BI Desktop. The authoritative definitions and retrospective cohort/snapshot conventions are in docs/metric_contract.md.
+
 # Power BI Desktop build kit — BharatMart Retail Supply Chain
 
 **Status:** This folder provides an implementation-ready blueprint and an
@@ -22,7 +24,7 @@ Open Power BI Desktop on Windows. Use **Home → Get data → Text/CSV** and
 | Dim_Warehouse | warehouses_clean.csv | Warehouse |
 
 **Use the cleaned, normalized inputs.** The wide
-`sales_analytics.csv` is convenient for cross-checking but would duplicate
+The retired wide `sales_analytics.csv` could duplicate
 dimensions if loaded alongside these eight tables.
 
 In Power Query: ensure IDs are **Text**; order, ship and return dates are **Date**;
@@ -137,15 +139,15 @@ exclude freight and refunds, which require separate presentation.
 
 ### Correct monthly 3-month mean
 
-The original `docs/dax_measures.md` uses `AVERAGEX(DATESINPERIOD(...))`
+The previous `docs/dax_measures.md` used `AVERAGEX(DATESINPERIOD(...))`
 over individual dates. That averages daily measure evaluations, not monthly
 sales totals. Prefer a prebuilt YearMonth dimension/key or iterate the distinct
 month keys in the trailing window, including months with no revenue when
 monthly calendar series are intended.
 
 In Streamlit, the reference implementation uses
-`resample("MS").sum().rolling(3,min_periods=1).mean()` on a full monthly
-index. Match this on both tools, and verify month boundary handling.
+`full-month series with rolling(3,min_periods=3).mean()` on a full monthly
+index. Match the declared behavior on both tools, and verify month boundary handling; the DAX example currently requires three complete months.
 
 ### Shipping and returns cohorts
 

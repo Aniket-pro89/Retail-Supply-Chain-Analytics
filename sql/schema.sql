@@ -163,7 +163,13 @@ CREATE TABLE shipping (
     ship_status    VARCHAR(15) NOT NULL
                      CHECK (ship_status IN ('Delivered','In Transit','Cancelled')),
     CONSTRAINT chk_delivery_after_ship
-        CHECK (delivery_date IS NULL OR ship_date IS NULL OR delivery_date >= ship_date)
+        CHECK (delivery_date IS NULL OR ship_date IS NULL OR delivery_date >= ship_date),
+    CONSTRAINT chk_shipping_outcome CHECK (
+        (ship_status='Delivered' AND ship_date IS NOT NULL AND delivery_date IS NOT NULL
+         AND promised_days IS NOT NULL AND actual_days IS NOT NULL AND on_time IS NOT NULL
+         AND actual_days=delivery_date-ship_date AND on_time=(actual_days<=promised_days))
+        OR (ship_status<>'Delivered' AND delivery_date IS NULL AND actual_days IS NULL AND on_time IS NULL)
+    )
 );
 
 -- ----------------------------------------------------------------------------
@@ -171,7 +177,7 @@ CREATE TABLE shipping (
 -- ----------------------------------------------------------------------------
 CREATE TABLE returns (
     return_id      VARCHAR(15) PRIMARY KEY,
-    order_line_id  VARCHAR(15) NOT NULL
+    order_line_id  VARCHAR(15) NOT NULL UNIQUE
                      REFERENCES order_items(order_line_id) ON DELETE CASCADE,
     order_id       VARCHAR(15) NOT NULL
                      REFERENCES orders(order_id) ON DELETE CASCADE,

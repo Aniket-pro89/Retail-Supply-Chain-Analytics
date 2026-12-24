@@ -69,4 +69,5 @@ def quality_audit(model):
         ("All ordered quantities positive", orders["quantity"].notna().all() and orders["quantity"].gt(0).all(), len(orders)),
         ("All inventory stock nonnegative", inventory["stock_on_hand"].notna().all() and inventory["stock_on_hand"].ge(0).all(), len(inventory)),
     ]
-    return pd.DataFrame(checks, columns=["Validation rule", "Passed", "Records checked"])
+    basic = pd.DataFrame(checks, columns=["Validation rule", "Passed", "Records checked"])
+    return pd.concat([basic,model["business_checks"]],ignore_index=True) if "business_checks" in model else basic

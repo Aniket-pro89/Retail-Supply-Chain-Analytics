@@ -22,7 +22,7 @@ def build_contract():
             "Fact_OrderItems":"one order line",
             "Fact_Shipping":"one shipment / order",
             "Fact_Returns":"one return record",
-            "Fact_Inventory":"product by warehouse undated snapshot",
+            "Fact_Inventory":"product by warehouse 30 June 2025 snapshot",
             "Dim_Product":"product",
             "Dim_Customer":"customer",
             "Dim_Supplier":"supplier",
@@ -53,7 +53,7 @@ def build_contract():
         },
         "limitations":[
             "Source company and transactions are synthetic",
-            "Inventory is an undated snapshot, not a time series",
+            "Inventory is an 30 June 2025 snapshot, not a time series",
             "Freight and refunds excluded from merchandise gross profit",
             "No validated cost savings, causal claims or forecasting accuracy"
         ],

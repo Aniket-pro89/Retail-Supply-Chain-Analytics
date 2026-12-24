@@ -28,7 +28,20 @@ class DashboardTests(unittest.TestCase):
    "shipping":["order_id","carrier","ship_mode","ship_status","on_time","actual_days","promised_days","shipping_cost"],
    "returns":["return_id","order_line_id","reason","refund_amount"]
   }
-  for n,rows in tables.items():pd.DataFrame(rows,columns=headers[n]).to_csv(p/FILES[n],index=False)
+  for n,rows in tables.items():
+   df=pd.DataFrame(rows,columns=headers[n])
+   if n=="orders":
+    df["employee_id"]="E1"; df["unit_price"]=df.gross_amount/df.quantity; df["discount"]=(1-df.net_amount/df.gross_amount).round(2)
+   if n=="products": df["unit_price"]=[100,150]
+   if n=="customers": df["signup_date"]="2023-01-01"
+   if n=="inventory": df["last_restock_date"]="2024-01-01"
+   if n=="shipping":
+    df["shipping_id"]=["S1","S2","S3"]; df["ship_date"]=["2024-01-01","2024-02-01",None]; df["delivery_date"]=["2024-01-03","2024-02-06",None]
+    df["on_time"]=df["on_time"].astype("object"); df.loc[2,["on_time","actual_days"]]=None
+   if n=="returns":
+    df=df.iloc[:1].copy();df["order_id"]="O1";df["product_id"]="P2";df["return_date"]="2024-01-04"
+   df.to_csv(p/FILES[n],index=False)
+  pd.DataFrame({"employee_id":["E1"],"hire_date":["2023-01-01"]}).to_csv(p/FILES["employees"],index=False)
   self.model=load_model(p)
  def tearDown(self):self.tmp.cleanup()
  def test_distinct_order_grain_and_profit(self):

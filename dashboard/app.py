@@ -69,7 +69,7 @@ k=headline(f)
 st.sidebar.caption("Empty filter = All. Historical dates/customer segments do not filter static stock. Region represents transaction region for sales and facility region for inventory.")
 st.sidebar.caption("Dashboard mode: " + ("Dark" if dark_mode else "Light") + " · Synthetic data")
 st.markdown(hero_html(), unsafe_allow_html=True)
-st.caption(f"Simulated Indian retailer · ₹ INR · Completed-order cohort {start} to {end} · {k['orders']:,} matched orders")
+st.caption(f"Simulated Indian retailer · ₹ INR · Retrospective completed-order cohort {start} to {end} · {k['orders']:,} matched orders")
 st.divider()
 
 if page=="Executive":
@@ -95,8 +95,9 @@ if page=="Executive":
 
     if s.empty:st.info("No completed orders match these filters.")
     else:
-        trend=s.set_index("order_date")["net_amount"].resample("MS").sum().reset_index()
-        trend["3-month mean"]=trend["net_amount"].rolling(3,min_periods=1).mean()
+        trend=monthly_growth(s,start,end).rename(columns={"revenue":"net_amount"})
+        trend["order_date"]=pd.to_datetime(trend["month"]+"-01")
+        trend["3-month mean"]=trend["net_amount"].where(trend["full_month"]).rolling(3,min_periods=3).mean()
         fig=go.Figure()
         fig.add_scatter(x=trend["order_date"],y=trend["net_amount"],mode="lines+markers",name="Net sales",line_color=BLUE)
         fig.add_scatter(x=trend["order_date"],y=trend["3-month mean"],mode="lines",name="3-month mean",line=dict(color=TEAL,dash="dash"))
@@ -126,9 +127,9 @@ if page=="Executive":
                 st.caption("Evidence & limitation: "+item["basis"])
     if not s.empty:
         st.subheader("Commercial performance detail")
-        detail=monthly_growth(s)
+        detail=monthly_growth(s,start,end)
         with st.expander("Month-by-month revenue and month-on-month change"):
-            st.caption("The first month has no comparison. Selected date boundaries can include partial months; these are not full-month growth estimates.")
+            st.caption("The first month has no comparison. Missing sales in a covered month are zero; partial-month and zero-base comparisons are blank.")
             st.dataframe(detail,hide_index=True,use_container_width=True)
             st.download_button("Export monthly comparison",detail.to_csv(index=False),
                                file_name="bharatmart_monthly_comparison.csv",mime="text/csv")
@@ -147,7 +148,7 @@ elif page=="Inventory":
           ("Units on hand",f"{inv['stock_on_hand'].sum():,}"),
           ("Product–warehouse rows to reorder",f"{inv['needs_reorder'].sum():,}"),
           ("Rows below safety stock",f"{inv['below_safety'].sum():,}"))
-    st.caption("Inventory is a single undated snapshot. Date and segment filters do not apply. Reorder alerts count product × warehouse combinations, not distinct SKUs.")
+    st.caption("Inventory is a single snapshot dated 30 Jun 2025. Date and segment filters do not apply. Reorder alerts count product × warehouse combinations, not distinct SKUs.")
     if inv.empty:st.info("No matching inventory rows.")
     else:
         a,b=st.columns(2)
@@ -333,7 +334,7 @@ elif page=="Scenario Lab":
         st.info("What would substantiate this scenario? Carrier proposals, shipment volume guarantees, actual freight invoices, service levels, and pilot results.")
     with tab_stock:
         stock=float(inv["stock_value"].sum())
-        st.caption("Baseline is undated inventory-at-cost snapshot under selected facility/product filters. No historical turns, stockouts or demand forecasts are modeled.")
+        st.caption("Baseline is 30 Jun 2025 inventory-at-cost snapshot under selected facility/product filters. No historical turns, stockouts or demand forecasts are modeled.")
         release=st.slider("Illustrative inventory value reduction (%)",0.0,35.0,5.0,.5,key="inventory_release")
         carry=st.slider("Assumed annual cost of carrying inventory (%)",0.0,50.0,15.0,.5,key="inventory_carry")
         out=inventory_scenario(stock,working_capital_release_pct=release,unit_holding_cost_pct_annual=carry)
@@ -354,7 +355,7 @@ elif page=="Data Quality":
         [["Validation rule","Status","Records checked"]],hide_index=True,use_container_width=True)
     if not audit["Passed"].all():
         st.error("Some source checks failed. Investigate before relying on reported KPIs.")
-    st.subheader("Independent source-to-dashboard reconciliation")
+    st.subheader("Processed-source calculation reconciliation")
     st.caption("All completed orders across the full source period; compare calculations directly from normalized processed CSVs with joined dashboard facts.")
     rec=reconcile(model)
     cards(("Reconciled measures",f"{int(rec['Matched'].sum())} / {len(rec)}"),
@@ -369,7 +370,7 @@ elif page=="Data Quality":
         ["Completed orders","Distinct completed order_id","Order line ≠ order"],
         ["On-time delivery","On-time delivered shipments ÷ delivered with known outcome","Shipment one row per order"],
         ["Return rate","Distinct returned completed order lines ÷ selected completed lines","Cohort filtered by original order date"],
-        ["Inventory value","Stock on hand × product unit cost","Single undated inventory snapshot"],
+        ["Inventory value","Stock on hand × product unit cost","30 Jun 2025 inventory snapshot"],
         ["Supplier revenue exposure","Sales of products assigned to each supplier","Not vendor procurement spend"],
         ["Repeat customer rate","Selected active customers with ≥2 completed orders ÷ active customers","Depends on selected period"]
     ],columns=["Metric","Definition","Interpretation limit"])

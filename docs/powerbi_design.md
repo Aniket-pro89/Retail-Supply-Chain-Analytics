@@ -1,3 +1,5 @@
+> Design only; not built or tested in Power BI Desktop. The authoritative definitions and retrospective cohort/snapshot conventions are in docs/metric_contract.md.
+
 # Power BI Dashboard — Design & Build Specification
 
 This is the blueprint for `powerbi/RetailSupplyChain.pbix`. It defines the

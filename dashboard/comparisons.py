@@ -37,19 +37,22 @@ def comparison(model, *, start, end, filters=None):
     }
 
 
-def monthly_growth(sales):
-    """Monthly revenue and MoM growth (partial months are explicitly indicated)."""
-    if sales.empty:
-        return pd.DataFrame(columns=["month","revenue","orders","previous_revenue","mom_growth"])
-    frame = (sales.assign(month=sales["order_date"].dt.to_period("M"))
-             .groupby("month", as_index=False).agg(revenue=("net_amount", "sum"),
-                                                orders=("order_id", "nunique"))
-             .sort_values("month"))
-    frame["previous_revenue"] = frame["revenue"].shift(1)
-    frame["mom_growth"] = (frame["revenue"] - frame["previous_revenue"]) / frame["previous_revenue"].where(frame["previous_revenue"].gt(0))
-    # Never interpolate missing months; show only available observed months and
-    # label partial date periods in the UI.
-    frame["month"] = frame["month"].astype(str)
+def monthly_growth(sales, start=None, end=None):
+    """Adjacent calendar months, explicit zeros, no comparison across partial months."""
+    if sales.empty and (start is None or end is None):
+        return pd.DataFrame(columns=["month","revenue","orders","previous_revenue","mom_growth","full_month"])
+    start = pd.Timestamp(start if start is not None else sales.order_date.min()).normalize()
+    end = pd.Timestamp(end if end is not None else sales.order_date.max()).normalize()
+    months = pd.period_range(start, end, freq="M")
+    frame = (sales.assign(month=sales.order_date.dt.to_period("M"))
+             .groupby("month").agg(revenue=("net_amount","sum"),orders=("order_id","nunique"))
+             .reindex(months, fill_value=0).rename_axis("month").reset_index())
+    # A complete source coverage window is necessary; no partial-month growth.
+    frame["full_month"] = [(m.start_time >= start and m.end_time.normalize() <= end) for m in months]
+    frame["previous_revenue"] = frame.revenue.shift()
+    qualified = frame.full_month & frame.full_month.shift(fill_value=False) & frame.previous_revenue.gt(0)
+    frame["mom_growth"] = ((frame.revenue-frame.previous_revenue)/frame.previous_revenue).where(qualified)
+    frame["month"] = frame.month.astype(str)
     return frame
 
 

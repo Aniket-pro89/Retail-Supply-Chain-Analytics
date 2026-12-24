@@ -1,0 +1,39 @@
+{
+  "synthetic": true,
+  "order_period": [
+    "2023-01-01",
+    "2025-06-30"
+  ],
+  "outcomes": "Retrospective eventual recorded outcomes, not an as-of June 30 report",
+  "latest_delivery": "2025-07-08",
+  "latest_return": "2025-07-14",
+  "inventory_snapshot": "2025-06-30",
+  "source_sha256": {
+    "customers": "1b01977e393d05bf64ab6d0b01ce07469d3989aa794e1664c3a3f573fd76eb1e",
+    "employees": "8912bf040fe4d2bf89289bc9c7dd7f0060e9dd2ccd40b537448844613f853b9e",
+    "products": "628bf637ddc3f8c709833b3068a9df435e6768205f746db517227f0c0649ca7d",
+    "suppliers": "5104723d435d69aaa2fe48ee1254ac1228690ee9eb9cdbb42352f051478f759c",
+    "warehouses": "fc00d95d98b65b751e11b9b9dc7ecb2dd8a5cda5d562ea1dc98a69e7ba0ff167",
+    "orders": "ea1beb5543c8aded61feed3236ff5f1f526ecb6b54c9b94765ffe61589644f09",
+    "shipping": "fd7e885c12a108c9f9d6acdf74a7f74c1ded6c3f6f66556d1ccc6338a015353e",
+    "returns": "19b39ba35abb8b27b0ce46d25c2fcf6235f782242579c50e608a6bdc0c1b8139",
+    "inventory": "f4e967f01636ccec210ee56119817113dbe5daea0cfd9353646b1857b5e3541a"
+  },
+  "business_checks": 35,
+  "metrics": {
+    "completed_lines": 7421,
+    "completed_orders": 2996,
+    "completed_sales_inr": 73334280.6,
+    "merchandise_profit_inr": 12337772.43,
+    "merchandise_margin_pct": 16.824,
+    "discounts_inr": 5309580.83,
+    "discount_pct_of_gross": 6.7514,
+    "refunds_inr": 4280044.73,
+    "return_rate_pct": 6.9937,
+    "delivered_on_time_pct": 55.3071,
+    "delivered_freight_inr": 221382.56,
+    "inventory_at_cost_inr": 7867458.73,
+    "unit_utilization_pct": 12.6724,
+    "full_years_2023_2024_q4_revenue_pct": 43.0693
+  }
+}

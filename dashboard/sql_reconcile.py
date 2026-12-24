@@ -71,6 +71,36 @@ def reconcile_postgres(conn, model, tolerance=0.10):
     return pd.DataFrame(output)
 
 
+def assert_detail_parity(conn, model):
+    """Cross-check audited SQL query outputs against independent pandas aggregations."""
+    import re
+    from analytics import abc_products
+    source=(Path(__file__).resolve().parents[1]/"sql/queries.sql").read_text()
+    f=filtered(model,start="2023-01-01",end="2025-06-30")
+    sales=f["sales"]; returns=f["returns"]; delivered=f["delivered"]
+    def query(n):
+        m=re.search(r"(?ms)^-- Q"+str(n)+r"\..*?\n(.*?)(?=^-- Q\d+\.|^-- #{10,}|\Z)",source)
+        if not m: raise ValueError(f"Missing Q{n}")
+        with conn.cursor() as cur:
+            cur.execute(m.group(1).strip())
+            return pd.DataFrame(cur.fetchall(),columns=[x[0] for x in cur.description])
+    def parity(actual, expected, label, tol=.011):
+        actual=actual.astype(float).sort_index();expected=expected.astype(float).sort_index()
+        if list(actual.index)!=list(expected.index) or (actual-expected).abs().gt(tol).any():
+            raise AssertionError(f"{label} mismatch: {actual} vs {expected}")
+    q42=query(42).set_index("supplier_name")
+    parity(q42.revenue_driven,sales.groupby("supplier_name").net_amount.sum().reindex(q42.index,fill_value=0),"Supplier revenue")
+    q47=query(47).set_index("carrier")
+    parity(q47.on_time_pct,delivered.groupby("carrier").on_time.mean()*100,"Carrier SLA")
+    q52=query(52).set_index("category")
+    expected=returns.groupby("category").order_line_id.nunique().reindex(q52.index,fill_value=0)/sales.groupby("category").order_line_id.nunique()*100
+    parity(q52.return_rate_pct,expected,"Category return rate")
+    q55=query(55).set_index("product_name").abc_class.sort_index()
+    abc=abc_products(sales).merge(model["products"][["product_id","product_name"]],on="product_id").set_index("product_name").abc.sort_index()
+    if not q55.equals(abc): raise AssertionError("SKU ABC assignments diverge")
+    print("Supplier, carrier, category returns and per-SKU ABC SQL parity passed.")
+
+
 if __name__=="__main__":
     url=os.getenv("DATABASE_URL")
     if not url:
@@ -82,7 +112,9 @@ if __name__=="__main__":
     conn=psycopg2.connect(url)
     try:
         with conn:
-            result=reconcile_postgres(conn,load_model(Path(__file__).resolve().parents[1]/"data"/"processed"))
+            model=load_model(Path(__file__).resolve().parents[1]/"data"/"processed")
+            result=reconcile_postgres(conn,model)
+            assert_detail_parity(conn,model)
         print(result.to_string(index=False))
         if not result["Matched"].all():
             raise SystemExit("PostgreSQL values diverge from processed CSVs.")

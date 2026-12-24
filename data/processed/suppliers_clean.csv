@@ -1,9 +1,9 @@
 supplier_id,supplier_name,contact_email,city,rating,lead_time_days,region
-SUP100,Reliance Distributors,reliance.distributors@vendor.in,Pune,3.2,12,West
-SUP101,Tata Supply Co,tata.supply.co@vendor.in,Guwahati,5.0,10,East
-SUP102,Godrej Wholesale,godrej.wholesale@vendor.in,Patna,4.5,7,East
-SUP103,Adani Logistics Traders,adani.logistics.traders@vendor.in,Bangalore,4.6,12,South
-SUP104,Bajaj Sourcing,bajaj.sourcing@vendor.in,Bangalore,3.3,9,South
-SUP105,Mahindra Merchants,mahindra.merchants@vendor.in,Bhopal,3.9,7,Central
-SUP106,Wipro Trade Links,wipro.trade.links@vendor.in,Pune,3.7,7,West
-SUP107,Havells Suppliers,havells.suppliers@vendor.in,Patna,4.9,4,East
+SUP100,Aster Demo Supply,aster.demo.supply@example.invalid,Pune,3.2,12,West
+SUP101,Birch Demo Trading,birch.demo.trading@example.invalid,Guwahati,5.0,10,East
+SUP102,Cedar Demo Wholesale,cedar.demo.wholesale@example.invalid,Patna,4.5,7,East
+SUP103,Dune Demo Logistics,dune.demo.logistics@example.invalid,Bangalore,4.6,12,South
+SUP104,Elm Demo Sourcing,elm.demo.sourcing@example.invalid,Bangalore,3.3,9,South
+SUP105,Fern Demo Merchants,fern.demo.merchants@example.invalid,Bhopal,3.9,7,Central
+SUP106,Grove Demo Trade,grove.demo.trade@example.invalid,Pune,3.7,7,West
+SUP107,Harbor Demo Supply,harbor.demo.supply@example.invalid,Patna,4.9,4,East
