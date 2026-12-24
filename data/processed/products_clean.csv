@@ -1,33 +1,33 @@
 product_id,product_name,category,subcategory,supplier_id,unit_cost,unit_price
-PRD1001,Smartphone,Electronics,Smartphone,SUP106,24978.59,28502.06
-PRD1002,Laptop,Electronics,Laptop,SUP106,28443.31,38972.14
-PRD1003,Headphones,Electronics,Headphones,SUP103,15985.94,23025.03
-PRD1004,Smartwatch,Electronics,Smartwatch,SUP107,35038.34,41493.48
-PRD1005,Tablet,Electronics,Tablet,SUP104,21029.11,23856.58
-PRD1006,Power Bank,Electronics,Power,SUP101,30753.05,42001.64
-PRD1007,Bluetooth Speaker,Electronics,Bluetooth,SUP107,43539.56,53445.78
-PRD1008,Office Chair,Furniture,Office,SUP102,21156.53,25018.14
-PRD1009,Study Table,Furniture,Study,SUP102,5889.97,7521.39
-PRD1010,Bookshelf,Furniture,Bookshelf,SUP101,30158.14,38127.73
-PRD1011,Sofa,Furniture,Sofa,SUP100,37478.88,50637.25
-PRD1012,Bed Frame,Furniture,Bed,SUP102,37460.08,51903.65
-PRD1013,Printer Paper,Office Supplies,Printer,SUP101,17467.15,21225.18
-PRD1014,Ballpoint Pens,Office Supplies,Ballpoint,SUP105,6331.87,7509.41
-PRD1015,Stapler,Office Supplies,Stapler,SUP106,380.93,525.56
-PRD1016,Notebook,Office Supplies,Notebook,SUP105,31747.18,43736.2
-PRD1017,Whiteboard,Office Supplies,Whiteboard,SUP100,20678.26,27040.64
-PRD1018,T-Shirt,Apparel,T-Shirt,SUP101,5198.13,6968.47
-PRD1019,Jeans,Apparel,Jeans,SUP100,21225.77,27732.06
-PRD1020,Formal Shirt,Apparel,Formal,SUP106,28580.59,37231.4
-PRD1021,Kurta,Apparel,Kurta,SUP104,25186.36,30735.0
-PRD1022,Sneakers,Apparel,Sneakers,SUP100,19680.45,23435.73
-PRD1023,Mixer Grinder,Home & Kitchen,Mixer,SUP100,18413.36,25808.59
-PRD1024,Cookware Set,Home & Kitchen,Cookware,SUP101,2670.71,3239.19
-PRD1025,Water Bottle,Home & Kitchen,Water,SUP101,13247.04,17730.27
-PRD1026,Bedsheet,Home & Kitchen,Bedsheet,SUP104,35286.22,47256.13
-PRD1027,LED Bulb,Home & Kitchen,LED,SUP102,18317.09,25435.6
-PRD1028,Basmati Rice 5kg,Grocery,Basmati,SUP101,1070.91,1231.24
-PRD1029,Cooking Oil 1L,Grocery,Cooking,SUP105,32520.05,41379.15
-PRD1030,Tea Powder 500g,Grocery,Tea,SUP101,22571.96,26415.13
-PRD1031,Wheat Flour 10kg,Grocery,Wheat,SUP101,31349.6,39727.2
-PRD1032,Sugar 5kg,Grocery,Sugar,SUP103,13602.97,18064.65
+PRD1001,Smartphone,Electronics,Smartphone,SUP106,16427.94,18745.26
+PRD1002,Laptop,Electronics,Laptop,SUP106,41686.6,57117.69
+PRD1003,Headphones,Electronics,Headphones,SUP103,864.06,1244.53
+PRD1004,Smartwatch,Electronics,Smartwatch,SUP107,2901.64,3436.21
+PRD1005,Tablet,Electronics,Tablet,SUP104,12133.93,13765.4
+PRD1006,Power Bank,Electronics,Power,SUP101,930.59,1270.97
+PRD1007,Bluetooth Speaker,Electronics,Bluetooth,SUP107,1948.02,2391.24
+PRD1008,Office Chair,Furniture,Office,SUP102,2908.67,3439.58
+PRD1009,Study Table,Furniture,Study,SUP102,2215.75,2829.47
+PRD1010,Bookshelf,Furniture,Bookshelf,SUP101,2740.57,3464.79
+PRD1011,Sofa,Furniture,Sofa,SUP100,19657.49,26558.99
+PRD1012,Bed Frame,Furniture,Bed,SUP102,13322.6,18459.42
+PRD1013,Printer Paper,Office Supplies,Printer,SUP101,208.12,252.9
+PRD1014,Ballpoint Pens,Office Supplies,Ballpoint,SUP105,31.18,36.98
+PRD1015,Stapler,Office Supplies,Stapler,SUP106,50.81,70.1
+PRD1016,Notebook,Office Supplies,Notebook,SUP105,79.36,109.33
+PRD1017,Whiteboard,Office Supplies,Whiteboard,SUP100,621.24,812.39
+PRD1018,T-Shirt,Apparel,T-Shirt,SUP101,175.5,235.27
+PRD1019,Jeans,Apparel,Jeans,SUP100,729.77,953.46
+PRD1020,Formal Shirt,Apparel,Formal,SUP106,617.36,804.22
+PRD1021,Kurta,Apparel,Kurta,SUP104,501.64,612.15
+PRD1022,Sneakers,Apparel,Sneakers,SUP100,952.22,1133.92
+PRD1023,Mixer Grinder,Home & Kitchen,Mixer,SUP100,2017.06,2827.16
+PRD1024,Cookware Set,Home & Kitchen,Cookware,SUP101,669.96,812.57
+PRD1025,Water Bottle,Home & Kitchen,Water,SUP101,173.95,232.82
+PRD1026,Bedsheet,Home & Kitchen,Bedsheet,SUP104,602.75,807.22
+PRD1027,LED Bulb,Home & Kitchen,LED,SUP102,79.54,110.45
+PRD1028,Basmati Rice 5kg,Grocery,Basmati,SUP101,235.22,270.44
+PRD1029,Cooking Oil 1L,Grocery,Cooking,SUP105,135.57,172.5
+PRD1030,Tea Powder 500g,Grocery,Tea,SUP101,200.17,234.25
+PRD1031,Wheat Flour 10kg,Grocery,Wheat,SUP101,392.3,497.13
+PRD1032,Sugar 5kg,Grocery,Sugar,SUP103,184.12,244.51

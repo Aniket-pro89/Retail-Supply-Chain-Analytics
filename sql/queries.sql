@@ -27,7 +27,7 @@ WHERE o.order_status = 'Completed';
 SELECT
     ROUND(SUM(oi.net_amount), 2)                                   AS revenue,
     ROUND(SUM(oi.net_amount - oi.quantity * p.unit_cost), 2)       AS profit,
-    ROUND(100 * SUM(oi.net_amount - oi.quantity * p.unit_cost)
+    ROUND(100.0 * SUM(oi.net_amount - oi.quantity * p.unit_cost)
               / NULLIF(SUM(oi.net_amount), 0), 2)                  AS profit_margin_pct
 FROM order_items oi
 JOIN orders o   ON o.order_id  = oi.order_id
@@ -38,7 +38,7 @@ WHERE o.order_status = 'Completed';
 SELECT
     p.category,
     ROUND(SUM(oi.net_amount), 2) AS revenue,
-    ROUND(100 * SUM(oi.net_amount) / SUM(SUM(oi.net_amount)) OVER (), 2) AS pct_of_total
+    ROUND(100.0 * SUM(oi.net_amount) / SUM(SUM(oi.net_amount)) OVER (), 2) AS pct_of_total
 FROM order_items oi
 JOIN orders o   ON o.order_id  = oi.order_id
 JOIN products p ON p.product_id = oi.product_id
@@ -138,7 +138,7 @@ ORDER BY category, revenue DESC;
 
 -- Q12. Highest-margin products (margin % on cost).
 SELECT product_name, category,
-       ROUND(100 * (unit_price - unit_cost) / NULLIF(unit_cost, 0), 2) AS markup_pct
+       ROUND(100.0 * (unit_price - unit_cost) / NULLIF(unit_cost, 0), 2) AS markup_pct
 FROM products
 ORDER BY markup_pct DESC
 LIMIT 10;
@@ -250,7 +250,7 @@ WITH cust_rev AS (
 ranked AS (
     SELECT rev, NTILE(5) OVER (ORDER BY rev DESC) AS quintile FROM cust_rev
 )
-SELECT ROUND(100 * SUM(rev) FILTER (WHERE quintile = 1) / SUM(rev), 2) AS pct_rev_from_top20
+SELECT ROUND(100.0 * SUM(rev) FILTER (WHERE quintile = 1) / SUM(rev), 2) AS pct_rev_from_top20
 FROM ranked;
 
 
@@ -339,46 +339,22 @@ WHERE o.order_status = 'Completed'
 GROUP BY 1
 ORDER BY 1;
 
--- Q30. Month-over-month growth % (LAG).
-WITH monthly AS (
-    SELECT DATE_TRUNC('month', o.order_date)::DATE AS month,
-           SUM(oi.net_amount) AS revenue
-    FROM order_items oi
-    JOIN orders o ON o.order_id = oi.order_id
-    WHERE o.order_status = 'Completed'
-    GROUP BY 1
+-- Q30-Q32. Monthly window analytics on a complete calendar spine.
+WITH months AS (
+    SELECT generate_series(DATE '2023-01-01',DATE '2025-06-01',INTERVAL '1 month')::date AS month
+), sold AS (
+    SELECT DATE_TRUNC('month', o.order_date)::date AS month, SUM(oi.net_amount) AS revenue
+    FROM orders o JOIN order_items oi USING(order_id)
+    WHERE o.order_status='Completed' GROUP BY 1
+), monthly AS (
+    SELECT m.month, COALESCE(s.revenue,0) AS revenue FROM months m LEFT JOIN sold s USING(month)
 )
-SELECT month,
-       ROUND(revenue, 2) AS revenue,
-       ROUND(LAG(revenue) OVER (ORDER BY month), 2) AS prev_month,
-       ROUND(100 * (revenue - LAG(revenue) OVER (ORDER BY month))
-                 / NULLIF(LAG(revenue) OVER (ORDER BY month), 0), 2) AS mom_growth_pct
-FROM monthly
-ORDER BY month;
-
--- Q31. Cumulative (running total) revenue over time.
-WITH monthly AS (
-    SELECT DATE_TRUNC('month', o.order_date)::DATE AS month, SUM(oi.net_amount) AS revenue
-    FROM order_items oi JOIN orders o ON o.order_id = oi.order_id
-    WHERE o.order_status = 'Completed'
-    GROUP BY 1
-)
-SELECT month, ROUND(revenue, 2) AS revenue,
-       ROUND(SUM(revenue) OVER (ORDER BY month ROWS UNBOUNDED PRECEDING), 2) AS running_total
-FROM monthly
-ORDER BY month;
-
--- Q32. 3-month moving average of revenue (smoothing).
-WITH monthly AS (
-    SELECT DATE_TRUNC('month', o.order_date)::DATE AS month, SUM(oi.net_amount) AS revenue
-    FROM order_items oi JOIN orders o ON o.order_id = oi.order_id
-    WHERE o.order_status = 'Completed'
-    GROUP BY 1
-)
-SELECT month, ROUND(revenue, 2) AS revenue,
-       ROUND(AVG(revenue) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS moving_avg_3m
-FROM monthly
-ORDER BY month;
+SELECT month, ROUND(revenue,2) AS revenue,
+    ROUND(LAG(revenue) OVER (ORDER BY month),2) AS prev_month,
+    ROUND(100.0*(revenue-LAG(revenue) OVER (ORDER BY month))/NULLIF(LAG(revenue) OVER (ORDER BY month),0),2) AS mom_growth_pct,
+    ROUND(SUM(revenue) OVER (ORDER BY month ROWS UNBOUNDED PRECEDING),2) AS running_total,
+    CASE WHEN COUNT(*) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)=3 THEN ROUND(AVG(revenue) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW),2) END AS moving_avg_3m
+FROM monthly ORDER BY month;
 
 -- Q33. Year-over-year revenue by month (seasonality; SUM..FILTER pivot).
 SELECT EXTRACT(MONTH FROM o.order_date)::INT AS month_num,
@@ -447,7 +423,7 @@ ORDER BY stock_value_inr DESC;
 
 -- Q39. Inventory-to-sales ratio: on-hand units vs units sold per product.
 WITH sold AS (
-    SELECT product_id, SUM(quantity) AS units_sold FROM order_items GROUP BY product_id
+    SELECT oi.product_id, SUM(oi.quantity) AS units_sold FROM order_items oi JOIN orders o USING(order_id) WHERE o.order_status='Completed' GROUP BY oi.product_id
 ),
 onhand AS (
     SELECT product_id, SUM(stock_on_hand) AS units_on_hand FROM inventory GROUP BY product_id
@@ -471,7 +447,7 @@ ORDER BY i.stock_on_hand DESC;
 -- Q41. Warehouse utilization: stock units vs capacity.
 SELECT w.warehouse_name, w.capacity_units,
        SUM(i.stock_on_hand) AS units_stored,
-       ROUND(100 * SUM(i.stock_on_hand) / w.capacity_units, 2) AS utilization_pct
+       ROUND(100.0 * SUM(i.stock_on_hand) / w.capacity_units, 2) AS utilization_pct
 FROM warehouses w
 JOIN inventory i ON i.warehouse_id = w.warehouse_id
 GROUP BY w.warehouse_name, w.capacity_units
@@ -485,7 +461,7 @@ ORDER BY utilization_pct DESC;
 -- Q42. Supplier scorecard: products supplied, revenue driven, avg rating.
 SELECT s.supplier_name, s.rating, s.lead_time_days,
        COUNT(DISTINCT p.product_id) AS products_supplied,
-       ROUND(COALESCE(SUM(oi.net_amount), 0), 2) AS revenue_driven
+       ROUND(COALESCE(SUM(oi.net_amount) FILTER (WHERE o.order_id IS NOT NULL), 0), 2) AS revenue_driven
 FROM suppliers s
 JOIN products p    ON p.supplier_id = s.supplier_id
 LEFT JOIN order_items oi ON oi.product_id = p.product_id
@@ -502,7 +478,7 @@ ORDER BY lead_time_days DESC;
 -- Q44. Revenue dependency: share of total revenue by supplier (concentration risk).
 SELECT s.supplier_name,
        ROUND(SUM(oi.net_amount), 2) AS revenue,
-       ROUND(100 * SUM(oi.net_amount) / SUM(SUM(oi.net_amount)) OVER (), 2) AS pct_of_total
+       ROUND(100.0 * SUM(oi.net_amount) / SUM(SUM(oi.net_amount)) OVER (), 2) AS pct_of_total
 FROM suppliers s
 JOIN products p    ON p.supplier_id = s.supplier_id
 JOIN order_items oi ON oi.product_id = p.product_id
@@ -524,6 +500,7 @@ HAVING SUM(oi.net_amount) > (
         SELECT SUM(oi2.net_amount) AS sup_rev
         FROM products p2
         JOIN order_items oi2 ON oi2.product_id = p2.product_id
+        JOIN orders o2 ON o2.order_id = oi2.order_id AND o2.order_status = 'Completed'
         GROUP BY p2.supplier_id
     ) x
 )
@@ -537,16 +514,17 @@ ORDER BY revenue DESC;
 -- Q46. On-time delivery rate overall.
 SELECT COUNT(*) FILTER (WHERE on_time) AS on_time_deliveries,
        COUNT(*) FILTER (WHERE on_time IS NOT NULL) AS total_delivered,
-       ROUND(100 * COUNT(*) FILTER (WHERE on_time)
+       ROUND(100.0 * COUNT(*) FILTER (WHERE on_time)
                  / NULLIF(COUNT(*) FILTER (WHERE on_time IS NOT NULL), 0), 2) AS on_time_pct
 FROM shipping;
 
 -- Q47. On-time rate and avg delay by carrier.
 SELECT carrier,
        COUNT(*) AS shipments,
-       ROUND(100 * COUNT(*) FILTER (WHERE on_time) / NULLIF(COUNT(*) FILTER (WHERE on_time IS NOT NULL),0), 2) AS on_time_pct,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE on_time) / NULLIF(COUNT(*) FILTER (WHERE on_time IS NOT NULL),0), 2) AS on_time_pct,
        ROUND(AVG(actual_days - promised_days), 2) AS avg_delay_days
 FROM shipping
+WHERE ship_status = 'Delivered'
 GROUP BY carrier
 ORDER BY on_time_pct DESC;
 
@@ -555,8 +533,9 @@ SELECT ship_mode,
        COUNT(*) AS shipments,
        ROUND(AVG(actual_days), 2) AS avg_actual_days,
        ROUND(AVG(shipping_cost), 2) AS avg_cost,
-       ROUND(100 * COUNT(*) FILTER (WHERE on_time) / NULLIF(COUNT(*) FILTER (WHERE on_time IS NOT NULL),0), 2) AS on_time_pct
+       ROUND(100.0 * COUNT(*) FILTER (WHERE on_time) / NULLIF(COUNT(*) FILTER (WHERE on_time IS NOT NULL),0), 2) AS on_time_pct
 FROM shipping
+WHERE ship_status = 'Delivered'
 GROUP BY ship_mode
 ORDER BY avg_actual_days;
 
@@ -585,7 +564,7 @@ LIMIT 15;
 SELECT reason,
        COUNT(*) AS returns,
        ROUND(SUM(refund_amount), 2) AS refund_value,
-       ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS pct_of_returns
+       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS pct_of_returns
 FROM returns
 GROUP BY reason
 ORDER BY returns DESC;
@@ -594,15 +573,16 @@ ORDER BY returns DESC;
 WITH sold AS (
     SELECT p.category, COUNT(*) AS lines_sold
     FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+    JOIN orders o ON o.order_id = oi.order_id AND o.order_status = 'Completed'
     GROUP BY p.category
 ),
 ret AS (
-    SELECT p.category, COUNT(*) AS lines_returned
+    SELECT p.category, COUNT(DISTINCT r.order_line_id) AS lines_returned
     FROM returns r JOIN products p ON p.product_id = r.product_id
     GROUP BY p.category
 )
 SELECT s.category, s.lines_sold, COALESCE(r.lines_returned, 0) AS lines_returned,
-       ROUND(100 * COALESCE(r.lines_returned, 0) / s.lines_sold, 2) AS return_rate_pct
+       ROUND(100.0 * COALESCE(r.lines_returned, 0) / s.lines_sold, 2) AS return_rate_pct
 FROM sold s LEFT JOIN ret r ON r.category = s.category
 ORDER BY return_rate_pct DESC;
 
@@ -615,7 +595,7 @@ LIMIT 10;
 
 -- Q54. Total refund value as % of net revenue (returns leakage).
 SELECT ROUND(
-         100 * (SELECT SUM(refund_amount) FROM returns)
+         100.0 * (SELECT SUM(refund_amount) FROM returns)
              / (SELECT SUM(oi.net_amount) FROM order_items oi
                 JOIN orders o ON o.order_id = oi.order_id
                 WHERE o.order_status = 'Completed'), 2) AS refund_pct_of_revenue;
@@ -637,18 +617,18 @@ WITH prod_rev AS (
 ),
 cumulative AS (
     SELECT product_name, revenue,
-           SUM(revenue) OVER (ORDER BY revenue DESC) AS running_rev,
+           SUM(revenue) OVER (ORDER BY revenue DESC, product_id ROWS UNBOUNDED PRECEDING) AS running_rev,
            SUM(revenue) OVER () AS total_rev
     FROM prod_rev
 )
 SELECT product_name,
        ROUND(revenue, 2) AS revenue,
-       ROUND(100 * running_rev / total_rev, 2) AS cumulative_pct,
-       CASE WHEN 100 * running_rev / total_rev <= 70 THEN 'A'
-            WHEN 100 * running_rev / total_rev <= 90 THEN 'B'
+       ROUND(100.0 * running_rev / total_rev, 2) AS cumulative_pct,
+       CASE WHEN 100.0 * (running_rev-revenue) / NULLIF(total_rev,0) < 70 THEN 'A'
+            WHEN 100.0 * (running_rev-revenue) / NULLIF(total_rev,0) < 90 THEN 'B'
             ELSE 'C' END AS abc_class
 FROM cumulative
-ORDER BY revenue DESC;
+ORDER BY revenue DESC, product_name;
 
 -- Q56. Count of products in each ABC class.
 WITH prod_rev AS (
@@ -661,11 +641,11 @@ WITH prod_rev AS (
 ),
 cumulative AS (
     SELECT revenue,
-           100 * SUM(revenue) OVER (ORDER BY revenue DESC) / SUM(revenue) OVER () AS cum_pct
+           100.0 * (SUM(revenue) OVER (ORDER BY revenue DESC, product_id ROWS UNBOUNDED PRECEDING)-revenue) / NULLIF(SUM(revenue) OVER (),0) AS cum_pct
     FROM prod_rev
 )
-SELECT CASE WHEN cum_pct <= 70 THEN 'A'
-            WHEN cum_pct <= 90 THEN 'B'
+SELECT CASE WHEN cum_pct < 70 THEN 'A'
+            WHEN cum_pct < 90 THEN 'B'
             ELSE 'C' END AS abc_class,
        COUNT(*) AS products
 FROM cumulative
@@ -753,15 +733,22 @@ $$ LANGUAGE sql;
 SELECT * FROM fn_top_products(5);
 
 -- P1. Procedure: replenish stock for a product in a warehouse to a target level.
+-- Demonstration only: no live stock ledger or authorization. Use a disposable database and ROLLBACK.
 CREATE OR REPLACE PROCEDURE sp_restock(
     p_product_id   VARCHAR,
     p_warehouse_id VARCHAR,
     p_target_level INT
 ) LANGUAGE plpgsql AS $$
 BEGIN
+    IF p_target_level < 0 THEN RAISE EXCEPTION 'Negative target'; END IF;
+    PERFORM 1 FROM warehouses WHERE warehouse_id=p_warehouse_id FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Unknown warehouse'; END IF;
+    IF (SELECT SUM(CASE WHEN product_id=p_product_id THEN GREATEST(stock_on_hand,p_target_level) ELSE stock_on_hand END) FROM inventory WHERE warehouse_id=p_warehouse_id)
+       > (SELECT capacity_units FROM warehouses WHERE warehouse_id=p_warehouse_id)
+    THEN RAISE EXCEPTION 'Capacity exceeded'; END IF;
     UPDATE inventory
     SET stock_on_hand = GREATEST(stock_on_hand, p_target_level),
-        last_restock_date = DATE '2025-06-30'
+        last_restock_date = CURRENT_DATE
     WHERE product_id = p_product_id
       AND warehouse_id = p_warehouse_id;
 
@@ -777,14 +764,17 @@ $$;
 -- F3. Function: month-over-month growth table (packaged analytics).
 CREATE OR REPLACE FUNCTION fn_mom_growth()
 RETURNS TABLE(month DATE, revenue NUMERIC, mom_growth_pct NUMERIC) AS $$
-    WITH monthly AS (
+    WITH months AS (
+        SELECT generate_series(DATE '2023-01-01',DATE '2025-06-01',INTERVAL '1 month')::date AS m
+    ), sold AS (
         SELECT DATE_TRUNC('month', order_date)::DATE AS m, SUM(net_amount) AS rev
-        FROM vw_sales WHERE order_status = 'Completed'
-        GROUP BY 1
+        FROM vw_sales WHERE order_status = 'Completed' GROUP BY 1
+    ), monthly AS (
+        SELECT months.m, COALESCE(sold.rev,0) AS rev FROM months LEFT JOIN sold USING(m)
     )
     SELECT m,
            ROUND(rev, 2),
-           ROUND(100 * (rev - LAG(rev) OVER (ORDER BY m)) / NULLIF(LAG(rev) OVER (ORDER BY m), 0), 2)
+           ROUND(100.0 * (rev - LAG(rev) OVER (ORDER BY m)) / NULLIF(LAG(rev) OVER (ORDER BY m), 0), 2)
     FROM monthly ORDER BY m;
 $$ LANGUAGE sql;
 

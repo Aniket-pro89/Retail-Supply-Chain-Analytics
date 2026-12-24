@@ -11,6 +11,15 @@ on:
 jobs:
   data-pipeline:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: retail
+          POSTGRES_PASSWORD: retail_test_only
+          POSTGRES_DB: retail_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U retail" --health-interval 10s --health-timeout 5s --health-retries 5
     steps:
       - uses: actions/checkout@v4
 
@@ -22,10 +31,14 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pandas numpy matplotlib
+          pip install matplotlib psycopg2-binary
+          pip install -r dashboard/requirements.txt
 
       - name: Regenerate dataset (reproducibility check)
-        run: python python/generate_data.py
+        run: |
+          python python/generate_data.py
+          python python/build_pipeline.py
+          git diff --exit-code -- data/raw data/processed reports/business_report.md
 
       - name: Validate referential integrity
         run: |
@@ -45,3 +58,67 @@ jobs:
               bad += n
           sys.exit(1 if bad else 0)
           PY
+
+      - name: PostgreSQL load, query execution and reconciliation
+        env:
+          PGPASSWORD: retail_test_only
+          DATABASE_URL: postgresql://retail:retail_test_only@localhost:5432/retail_test
+        run: |
+          psql -h localhost -U retail -d retail_test -v ON_ERROR_STOP=1 -f sql/schema.sql
+          psql -h localhost -U retail -d retail_test -v ON_ERROR_STOP=1 -f sql/insert_data.sql
+          psql -h localhost -U retail -d retail_test -v ON_ERROR_STOP=1 -f sql/queries.sql
+          python dashboard/sql_reconcile.py
+
+      - name: Test dashboard calculations, data reconciliation and Streamlit UI
+        env:
+          STREAMLIT_BROWSER_GATHER_USAGE_STATS: false
+        run: python -m unittest discover -s dashboard/tests -v
+
+      - name: Syntax check dashboard
+        run: python -m py_compile dashboard/app.py dashboard/analytics.py dashboard/insights.py dashboard/theme.py dashboard/comparisons.py dashboard/scenarios.py dashboard/reconciliation.py
+
+  browser-smoke:
+    needs: data-pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dashboard and browser test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r dashboard/requirements.txt playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Start dashboard
+        env:
+          STREAMLIT_BROWSER_GATHER_USAGE_STATS: false
+        run: |
+          python -m streamlit run dashboard/app.py --server.headless true --server.port 8501 --server.address 127.0.0.1 > /tmp/bharatmart-streamlit.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8501/_stcore/health; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/bharatmart-streamlit.log
+          exit 1
+
+      - name: Browser end-to-end smoke (theme, routes, JS)
+        run: python dashboard/tests/browser_e2e.py
+
+      - name: Save browser screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-browser-screenshots
+          path: dashboard/test-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Log server errors on failure
+        if: failure()
+        run: tail -200 /tmp/bharatmart-streamlit.log || true

@@ -14,6 +14,8 @@
 -- a STAGING table and is split into  orders (header) + order_items (lines).
 -- ============================================================================
 
+\set ON_ERROR_STOP on
+BEGIN;
 \echo '>> Loading dimension tables...'
 
 -- Column lists are explicit because some CSV column orders differ from the
@@ -63,6 +65,29 @@ FROM staging_orders;
 
 \copy shipping (shipping_id, order_id, carrier, ship_mode, ship_date, delivery_date, promised_days, actual_days, on_time, shipping_cost, ship_status) FROM 'data/raw/shipping.csv' WITH (FORMAT csv, HEADER true)
 \copy returns  (return_id, order_line_id, order_id, product_id, return_date, reason, refund_amount) FROM 'data/raw/returns.csv' WITH (FORMAT csv, HEADER true)
+
+-- Reject cross-table business-rule violations before committing this sample load.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM orders o JOIN customers c USING(customer_id)
+      JOIN employees e USING(employee_id) WHERE o.order_date<c.signup_date OR o.order_date<e.hire_date)
+  THEN RAISE EXCEPTION 'Order chronology invalid'; END IF;
+  IF EXISTS (SELECT 1 FROM shipping s JOIN orders o USING(order_id)
+      WHERE s.ship_date<o.order_date OR s.ship_status <> CASE o.order_status WHEN 'Completed' THEN 'Delivered' WHEN 'Pending' THEN 'In Transit' ELSE 'Cancelled' END)
+  THEN RAISE EXCEPTION 'Shipment chronology/status invalid'; END IF;
+  IF EXISTS (SELECT 1 FROM orders o LEFT JOIN shipping s USING(order_id) WHERE s.order_id IS NULL)
+  THEN RAISE EXCEPTION 'Missing shipment record'; END IF;
+  IF EXISTS (SELECT 1 FROM returns r JOIN order_items oi USING(order_line_id)
+      JOIN orders o ON o.order_id=oi.order_id LEFT JOIN shipping s ON s.order_id=o.order_id
+      WHERE r.order_id<>oi.order_id OR r.product_id<>oi.product_id OR o.order_status<>'Completed'
+      OR s.delivery_date IS NULL OR r.return_date<=s.delivery_date OR r.refund_amount IS DISTINCT FROM oi.net_amount
+      OR (r.reason='Late Delivery' AND s.on_time IS DISTINCT FROM false))
+  THEN RAISE EXCEPTION 'Return integrity failure'; END IF;
+  IF EXISTS (SELECT 1 FROM staging_orders s JOIN order_items i USING(order_line_id)
+      WHERE s.gross_amount IS DISTINCT FROM i.gross_amount OR s.net_amount IS DISTINCT FROM i.net_amount)
+  THEN RAISE EXCEPTION 'Source money does not reconcile'; END IF;
+END $$;
+COMMIT;
 
 -- Reclaim planner statistics after a bulk load.
 ANALYZE;

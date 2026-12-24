@@ -1,3 +1,5 @@
+> See docs/metric_contract.md for canonical semantics: 30 June 2025 inventory snapshot, retrospective recorded shipment/return outcomes, simulated customer/employee labels, full-line refunds.
+
 # Data Dictionary — Retail Supply Chain Analytics
 
 All monetary values are in **INR (₹)**. Grain and keys noted per table.

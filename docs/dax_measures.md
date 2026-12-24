@@ -1,4 +1,6 @@
-# DAX Measures — Retail Supply Chain Dashboard
+# DAX Measures — Retail Supply Chain Dashboard (unexecuted design)
+
+Use docs/metric_contract.md as the authority. Create Dim_Date[MonthStart] = DATE(YEAR(Dim_Date[Date]), MONTH(Dim_Date[Date]),1). For shipment and return cohort measures, use TREATAS from eligible completed order IDs and line IDs respectively; the existing relationship alone does not guarantee equivalent filters. Do not present these examples as tested Power BI execution.
 
 All measures for `powerbi/RetailSupplyChain.pbix`. Create an empty table named
 **`_Measures`** (Home → Enter Data → blank table) and add every measure there so
@@ -118,10 +120,16 @@ Revenue YTD = TOTALYTD ( [Total Revenue], Dim_Date[Date] )
 
 ```DAX
 Revenue 3M Moving Avg =
-AVERAGEX (
-    DATESINPERIOD ( Dim_Date[Date], MAX ( Dim_Date[Date] ), -3, MONTH ),
-    [Total Revenue]
-)
+VAR LastMonth = EOMONTH(MAX(Dim_Date[Date]), 0)
+VAR FirstDay = EOMONTH(LastMonth, -3) + 1
+VAR Months =
+    CALCULATETABLE(VALUES(Dim_Date[MonthStart]),
+        REMOVEFILTERS(Dim_Date), DATESBETWEEN(Dim_Date[Date], FirstDay, LastMonth))
+RETURN IF(COUNTROWS(Months) = 3 && LastMonth <= DATE(2025,6,30),
+    AVERAGEX(Months,
+        VAR M = Dim_Date[MonthStart]
+        RETURN COALESCE(CALCULATE([Total Revenue], REMOVEFILTERS(Dim_Date),
+                  Dim_Date[MonthStart] = M),0)))
 ```
 *Smooths monthly noise over a trailing 3-month window.*
 
@@ -154,26 +162,22 @@ COUNTROWS ( FILTER ( Fact_Inventory, Fact_Inventory[stock_on_hand] < Fact_Invent
 Stock-to-Sales Ratio = DIVIDE ( [Units On Hand], [Total Quantity] )
 ```
 
-**ABC classification** — add as a *calculated column* on `Dim_Product`:
+**ABC classification:** implement as a dynamic measure, not a static column.
 ```DAX
-Product Revenue =
-CALCULATE (
-    SUM ( Fact_OrderItems[net_amount] ),
-    Fact_OrderItems[order_status] = "Completed"
-)
-
 ABC Class =
-VAR CurrentRev = Dim_Product[Product Revenue]
-VAR TotalRev   = SUMX ( ALL ( Dim_Product ), Dim_Product[Product Revenue] )
-VAR CumRev =
-    SUMX (
-        FILTER ( ALL ( Dim_Product ), Dim_Product[Product Revenue] >= CurrentRev ),
-        Dim_Product[Product Revenue]
-    )
-VAR CumPct = DIVIDE ( CumRev, TotalRev ) * 100
-RETURN SWITCH ( TRUE (), CumPct <= 70, "A", CumPct <= 90, "B", "C" )
+VAR CurrentId = SELECTEDVALUE(Dim_Product[product_id])
+VAR CurrentRev = [Total Revenue]
+VAR Candidates = FILTER(ALLSELECTED(Dim_Product[product_id]), CALCULATE([Total Revenue]) > 0)
+VAR TotalRev = SUMX(Candidates, CALCULATE([Total Revenue]))
+VAR PreviousRev = SUMX(FILTER(Candidates,
+    CALCULATE([Total Revenue]) > CurrentRev ||
+    (CALCULATE([Total Revenue]) = CurrentRev && Dim_Product[product_id] < CurrentId)),
+    CALCULATE([Total Revenue]))
+VAR Pct = DIVIDE(PreviousRev, TotalRev)
+RETURN IF(NOT ISBLANK(CurrentId) && CurrentRev > 0,
+    SWITCH(TRUE(), Pct < 0.7, "A", Pct < 0.9, "B", "C"))
 ```
-*Cumulative-revenue Pareto: top 70% → A, next 20% → B, rest → C.*
+This specification uses preceding cumulative revenue and product-ID tie breaks. Validate under all report filters in Desktop before claiming parity.
 
 ---
 
@@ -189,7 +193,7 @@ Utilization % = DIVIDE ( SUM ( Fact_Inventory[stock_on_hand] ), [Capacity] )
 *Format as %. Stock stored vs capacity.*
 
 ```DAX
-Orders Fulfilled = DISTINCTCOUNT ( Fact_OrderItems[order_id] )
+Orders Fulfilled = [Total Orders]
 ```
 *By warehouse context via the warehouse relationship.*
 
@@ -217,66 +221,54 @@ DIVIDE ( [Total Revenue], CALCULATE ( [Total Revenue], ALL ( Dim_Supplier ) ) )
 
 ---
 
-## 7. Shipping
+## 7. Shipping and 8. Returns (cohort-filtered)
+Configure single-direction dimensions to completed sales facts. For shipping and return metrics, remove independent event-date relationships from the order-cohort page or use separate role-playing dates. The following explicitly applies the eligible distinct IDs.
 
 ```DAX
 Delivered Orders =
-CALCULATE ( COUNTROWS ( Fact_Shipping ), Fact_Shipping[ship_status] = "Delivered" )
-```
+VAR Eligible = CALCULATETABLE(VALUES(Fact_OrderItems[order_id]), Fact_OrderItems[order_status]="Completed")
+RETURN CALCULATE(COUNTROWS(Fact_Shipping), TREATAS(Eligible, Fact_Shipping[order_id]),
+    Fact_Shipping[ship_status]="Delivered", NOT ISBLANK(Fact_Shipping[on_time]))
 
-```DAX
 On-time Deliveries =
-CALCULATE ( COUNTROWS ( Fact_Shipping ), Fact_Shipping[on_time] = TRUE () )
+VAR Eligible = CALCULATETABLE(VALUES(Fact_OrderItems[order_id]), Fact_OrderItems[order_status]="Completed")
+RETURN CALCULATE(COUNTROWS(Fact_Shipping), TREATAS(Eligible, Fact_Shipping[order_id]),
+    Fact_Shipping[ship_status]="Delivered", Fact_Shipping[on_time]=TRUE())
+
+On-time Delivery % = DIVIDE([On-time Deliveries], [Delivered Orders])
+
+Total Shipping Spend =
+VAR Eligible = CALCULATETABLE(VALUES(Fact_OrderItems[order_id]), Fact_OrderItems[order_status]="Completed")
+RETURN CALCULATE(SUM(Fact_Shipping[shipping_cost]), TREATAS(Eligible, Fact_Shipping[order_id]),
+    Fact_Shipping[ship_status]="Delivered")
+
+Avg Shipping Cost = DIVIDE([Total Shipping Spend], [Delivered Orders])
+
+Avg Delivery Days =
+VAR Eligible = CALCULATETABLE(VALUES(Fact_OrderItems[order_id]), Fact_OrderItems[order_status]="Completed")
+RETURN CALCULATE(AVERAGE(Fact_Shipping[actual_days]), TREATAS(Eligible, Fact_Shipping[order_id]),
+    Fact_Shipping[ship_status]="Delivered")
+
+Total Returns =
+VAR Eligible = CALCULATETABLE(VALUES(Fact_OrderItems[order_line_id]), Fact_OrderItems[order_status]="Completed")
+RETURN CALCULATE(DISTINCTCOUNT(Fact_Returns[order_line_id]), TREATAS(Eligible, Fact_Returns[order_line_id]))
+
+Refund Value =
+VAR Eligible = CALCULATETABLE(VALUES(Fact_OrderItems[order_line_id]), Fact_OrderItems[order_status]="Completed")
+RETURN CALCULATE(SUM(Fact_Returns[refund_amount]), TREATAS(Eligible, Fact_Returns[order_line_id]))
+
+Completed Lines = CALCULATE(DISTINCTCOUNT(Fact_OrderItems[order_line_id]), Fact_OrderItems[order_status]="Completed")
+Return Rate % = DIVIDE([Total Returns], [Completed Lines])
+Refund % of Revenue = DIVIDE([Refund Value], [Total Revenue])
 ```
 
-```DAX
-On-time Delivery % = DIVIDE ( [On-time Deliveries], [Delivered Orders] )
-```
-*Format as %. The headline logistics KPI.*
-
-```DAX
-Avg Delivery Days = AVERAGE ( Fact_Shipping[actual_days] )
-```
-
-```DAX
-Avg Shipping Cost = AVERAGE ( Fact_Shipping[shipping_cost] )
-```
-
-```DAX
-Total Shipping Spend = SUM ( Fact_Shipping[shipping_cost] )
-```
+These are design candidates, not Desktop execution evidence. Carrier/cohort interaction, scope of ALLSELECTED and month coverage still require native testing.
 
 ---
-
-## 8. Returns
-
-```DAX
-Total Returns = COUNTROWS ( Fact_Returns )
-```
-
-```DAX
-Refund Value = SUM ( Fact_Returns[refund_amount] )
-```
-
-```DAX
-Return Rate % =
-DIVIDE (
-    DISTINCTCOUNT ( Fact_Returns[order_line_id] ),
-    DISTINCTCOUNT ( Fact_OrderItems[order_line_id] )
-)
-```
-
-```DAX
-Refund % of Revenue = DIVIDE ( [Refund Value], [Total Revenue] )
-```
-*Revenue leakage from returns.*
-
----
-
 ## 9. Customer
 
 ```DAX
-Total Customers = DISTINCTCOUNT ( Dim_Customer[customer_id] )
+Total Customers = CALCULATE(DISTINCTCOUNT(Fact_OrderItems[customer_id]), Fact_OrderItems[order_status] = "Completed")
 ```
 
 ```DAX
